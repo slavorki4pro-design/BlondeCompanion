@@ -21,8 +21,9 @@ jobs:
           java-version: '21'
 
       - name: Build mod
-        run: gradle clean build --no-daemon
-
+        run: |
+          gradle --version
+          gradle clean build --no-daemon --info
       - name: Check compiled files
         run: |
           echo "COMPILED CLASS FILES:"
