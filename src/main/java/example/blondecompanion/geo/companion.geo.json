@@ -1,0 +1,90 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.companion",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "body",
+					"pivot":,
+					"cubes": [
+						{"origin": [-4, 12, -2], "size":, "uv": [16, 16]},
+						{"origin": [-4, 12, -2], "size":, "inflate": 0.25, "uv":}
+					]
+				},
+				{
+					"name": "chest_3d",
+					"parent": "body",
+					"pivot": [0, 22, -2],
+					"rotation":,
+					"cubes": [
+						{"origin": [-3.5, 18.2, -4.2], "size": [7, 3.8, 3.2], "uv":}
+					]
+				},
+				{
+					"name": "head",
+					"parent": "body",
+					"pivot":,
+					"cubes": [
+						{"origin": [-4, 24, -4], "size":, "uv": [0, 0]},
+						{"origin": [-4, 24, -4], "size":, "inflate": 0.5, "uv":}
+					]
+				},
+				{
+					"name": "hair_3d",
+					"parent": "head",
+					"pivot":,
+					"cubes": [
+						{"origin": [-4.5, 22, 3.6], "size": [9, 10, 1.2], "uv": [24, 8]},
+						{"origin": [-4.6, 20, -3.5], "size": [1.1, 11, 2.5], "uv": [0, 8]},
+						{"origin": [3.5, 20, -3.5], "size": [1.1, 11, 2.5], "uv": [16, 8]},
+						{"origin": [-4, 27.5, -4.8], "size": [8, 4.5, 1], "uv":}
+					]
+				},
+				{
+					"name": "right_arm",
+					"parent": "body",
+					"pivot": [-5, 22, 0],
+					"cubes": [
+						{"origin": [-7, 12, -2], "size":, "uv": [40, 16]},
+						{"origin": [-7, 12, -2], "size":, "inflate": 0.25, "uv":}
+					]
+				},
+				{
+					"name": "left_arm",
+					"parent": "body",
+					"pivot":,
+					"cubes": [
+						{"origin": [4, 12, -2], "size":, "uv": [32, 48]},
+						{"origin": [4, 12, -2], "size":, "inflate": 0.25, "uv":}
+					]
+				},
+				{
+					"name": "right_leg",
+					"parent": "body",
+					"pivot": [-1.9, 12, 0],
+					"cubes": [
+						{"origin": [-3.9, 0, -2], "size":, "uv": [0, 16]},
+						{"origin": [-3.9, 0, -2], "size":, "inflate": 0.25, "uv":}
+					]
+				},
+				{
+					"name": "left_leg",
+					"parent": "body",
+					"pivot": [1.9, 12, 0],
+					"cubes": [
+						{"origin": [-0.1, 0, -2], "size":, "uv": [16, 48]},
+						{"origin": [-0.1, 0, -2], "size":, "inflate": 0.25, "uv":}
+					]
+				}
+			]
+		}
+	]
+}
