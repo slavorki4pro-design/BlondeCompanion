@@ -13,6 +13,13 @@ base {
 
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://cloudsmith.io'
+        content {
+            includeGroup("software.bernie.geckolib")
+        }
+    }
     mavenCentral()
 }
 
@@ -21,6 +28,9 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    
+    // Библиотека GeckoLib для 1.21.1 Fabric
+    modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:4.9.5"
 }
 
 processResources {
@@ -42,11 +52,6 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
 }
 
-/*
- * Explicitly include the compiled output folders in the development JAR.
- * This avoids producing a manifest-only archive if the source-set output
- * is not attached correctly by the build configuration.
- */
 tasks.named('jar', Jar) {
     dependsOn tasks.named('classes')
     from(layout.buildDirectory.dir('classes/java/main'))
