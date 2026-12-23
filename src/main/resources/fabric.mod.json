@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "blondecompanion",
+  "version": "${version}",
+  "name": "Blonde Companion",
+  "description": "Companion mod with 3D model, emotions, outfits, dance disc, and interactive AI.",
+  "authors": ["You"],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "example.blondecompanion.BlondeCompanionMod"
+    ],
+    "client": [
+      "example.blondecompanion.BlondeCompanionClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
