@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Download project
         uses: actions/checkout@v4
@@ -20,19 +21,18 @@ jobs:
           java-version: '21'
 
       - name: Build mod
-        run: gradle build --no-daemon
+        run: gradle clean build --no-daemon
 
       - name: Check compiled files
         run: |
-          echo "JAVA SOURCE FILES:"
-          find src/main/java -type f
           echo "COMPILED CLASS FILES:"
           find build/classes/java/main -type f
+
           echo "JAR CONTENTS:"
-          for f in build/libs/*.jar; do
-            echo "FILE: $f"
-            jar tf "$f"
-          done
+          jar tf build/libs/blonde-companion-1.0.0.jar
+
+          echo "CLASS COUNT:"
+          jar tf build/libs/blonde-companion-1.0.0.jar | grep -c '\.class$'
 
       - name: Save build
         uses: actions/upload-artifact@v4
