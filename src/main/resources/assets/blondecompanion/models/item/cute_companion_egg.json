@@ -1,4 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": { "layer0": "blondecompanion:item/cute_companion_egg" }
-}
