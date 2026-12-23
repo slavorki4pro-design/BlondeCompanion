@@ -13,13 +13,8 @@ base {
 
 repositories {
     maven { url = 'https://maven.fabricmc.net/' }
-    maven {
-        name = 'GeckoLib'
-        url = 'https://cloudsmith.io'
-        content {
-            includeGroup("software.bernie.geckolib")
-        }
-    }
+    maven { url = 'https://modrinth.com' }
+    maven { url = 'https://cloudsmith.io' }
     mavenCentral()
 }
 
@@ -29,8 +24,8 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     
-    // Библиотека GeckoLib для 1.21.1 Fabric
-    modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:4.8.2"
+    // Библиотека GeckoLib для 1.21.1 Fabric через Modrinth Maven
+    modImplementation "maven.modrinth:geckolib:4.7-1.21.1-fabric"
 }
 
 processResources {
