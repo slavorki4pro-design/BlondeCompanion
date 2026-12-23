@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "blondecompanion",
+  "version": "${version}",
+  "name": "Blonde Companion - Margo v6",
+  "description": "Companion Margo with Fullscreen HP/Armor UI, 3rd-Person Cutscenes, Ore-Priority Miner, Long-Range Fishing, and Working Chat Buttons.",
+  "authors": ["You"],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "example.blondecompanion.BlondeCompanionMod"
+    ],
+    "client": [
+      "example.blondecompanion.BlondeCompanionClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
