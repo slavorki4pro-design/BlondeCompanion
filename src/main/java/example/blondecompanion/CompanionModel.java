@@ -22,7 +22,7 @@ public class CompanionModel extends EntityModel<CompanionEntity> {
     }
 
     private CompanionModel(ModelPart root) {
-        super(root);
+        super(net.minecraft.client.render.RenderLayer::getEntityCutoutNoCull);
         this.root = root;
         this.head = root.getChild("head");
         this.body = root.getChild("body");
