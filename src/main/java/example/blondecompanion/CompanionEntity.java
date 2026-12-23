@@ -109,8 +109,3 @@ public class CompanionEntity extends PathAwareEntity {
         }
     }
 }
-
-            }
-        }
-    }
-}
