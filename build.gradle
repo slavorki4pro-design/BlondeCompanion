@@ -40,3 +40,18 @@ java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
 }
+tasks.register('diagnoseJar') {
+    doLast {
+        println "MAIN OUTPUT:"
+        sourceSets.main.output.files.each {
+            println it
+        }
+
+        println "JAR TASK:"
+        tasks.named('jar').get().getClass()
+        println "JAR SOURCES:"
+        tasks.named('jar').get().source.files.each {
+            println it
+        }
+    }
+}
