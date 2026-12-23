@@ -30,7 +30,7 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
     
     // Библиотека GeckoLib для 1.21.1 Fabric
-    modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:4.9.5"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-1.21.1:4.8.2"
 }
 
 processResources {
