@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "blondecompanion",
+  "version": "${version}",
+  "name": "Blonde Companion - Margo v5",
+  "description": "Companion Margo with Remote Control, Line-of-Sight Miner + Lava Bridging, Lumberjack mode, Morning Wake-up, and Fixed Skins.",
+  "authors": ["You"],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "example.blondecompanion.BlondeCompanionMod"
+    ],
+    "client": [
+      "example.blondecompanion.BlondeCompanionClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
