@@ -1,9 +1,10 @@
+
 name: Build Blonde Companion
 
 on:
   workflow_dispatch:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   build:
@@ -19,12 +20,23 @@ jobs:
           java-version: '21'
 
       - name: Build mod
+        run: gradle build --no-daemon
+
+      - name: Check compiled files
         run: |
-          gradle build --no-daemon
+          echo "JAVA SOURCE FILES:"
+          find src/main/java -type f
+          echo "COMPILED CLASS FILES:"
+          find build/classes/java/main -type f
+          echo "JAR CONTENTS:"
+          for f in build/libs/*.jar; do
+            echo "FILE: $f"
+            jar tf "$f"
+          done
 
       - name: Save build
         uses: actions/upload-artifact@v4
         with:
           name: BlondeCompanion
           path: build/libs/*.jar
-          if-no-files-found: warn
+          if-no-files-found: error
