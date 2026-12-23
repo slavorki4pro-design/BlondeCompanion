@@ -46,9 +46,9 @@ public class CompanionEntity extends PathAwareEntity {
         owner = player;
         if (player.isSneaking()) {
             sitting = !sitting;
-            player.sendMessage(Text.literal(sitting ? "Она остаётся дома." : "Она снова следует за тобой."), true);
+            player.sendMessage(Text.literal(sitting ? "РћРЅР° РѕСЃС‚Р°С‘С‚СЃСЏ РґРѕРјР°." : "РћРЅР° СЃРЅРѕРІР° СЃР»РµРґСѓРµС‚ Р·Р° С‚РѕР±РѕР№."), true);
         } else {
-            player.sendMessage(Text.literal("Она рада тебя видеть! Присядь/встань: Shift + ПКМ."), true);
+            player.sendMessage(Text.literal("РћРЅР° СЂР°РґР° С‚РµР±СЏ РІРёРґРµС‚СЊ! РџСЂРёСЃСЏРґСЊ/РІСЃС‚Р°РЅСЊ: Shift + РџРљРњ."), true);
         }
         return ActionResult.CONSUME;
     }
@@ -101,10 +101,15 @@ public class CompanionEntity extends PathAwareEntity {
             if (mob.squaredDistanceTo(target) < 2.0) {
                 ItemStack stack = target.getStack().copy();
                 if (mob.getWorld() instanceof ServerWorld sw) {
-                    mob.dropStack(sw, stack);
+                    mob.dropStack(stack);
                     target.discard();
                 }
                 target = null;
+            }
+        }
+    }
+}
+
             }
         }
     }
