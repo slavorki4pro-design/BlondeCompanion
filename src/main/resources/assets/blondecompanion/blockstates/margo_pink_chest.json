@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "blondecompanion:block/margo_pink_chest" },
+    "facing=south": { "model": "blondecompanion:block/margo_pink_chest", "y": 180 },
+    "facing=west":  { "model": "blondecompanion:block/margo_pink_chest", "y": 270 },
+    "facing=east":  { "model": "blondecompanion:block/margo_pink_chest", "y": 90 }
+  }
+}
