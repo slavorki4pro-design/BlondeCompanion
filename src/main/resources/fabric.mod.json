@@ -1,3 +1,4 @@
+
 {
   "schemaVersion": 1,
   "id": "blondecompanion",
@@ -9,6 +10,9 @@
   "entrypoints": {
     "main": [
       "example.blondecompanion.BlondeCompanionMod"
+    ],
+    "client": [
+      "example.blondecompanion.BlondeCompanionClient"
     ]
   },
   "depends": {
