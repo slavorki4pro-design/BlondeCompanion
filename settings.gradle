@@ -9,6 +9,13 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         maven { url = 'https://maven.fabricmc.net/' }
+        maven {
+            name = 'GeckoLib'
+            url = 'https://cloudsmith.io'
+            content {
+                includeGroup("software.bernie.geckolib")
+            }
+        }
         mavenCentral()
     }
 }
