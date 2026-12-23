@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "blondecompanion",
+  "version": "${version}",
+  "name": "Blonde Companion - Margo v3",
+  "description": "Companion Margo with 3D model, armor/hotbar inventory, cutscenes, fishing bobber, and wolf-like AI.",
+  "authors": ["You"],
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "example.blondecompanion.BlondeCompanionMod"
+    ],
+    "client": [
+      "example.blondecompanion.BlondeCompanionClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.5",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
