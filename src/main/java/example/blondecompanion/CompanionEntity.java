@@ -154,6 +154,9 @@ public class CompanionEntity extends PathAwareEntity {
     public boolean isPettingAnim() { return this.dataTracker.get(ANIM_STATE) == 2; }
     public boolean isKneelingPetAnim() { return this.dataTracker.get(ANIM_STATE) == 3; }
     public boolean isDancingAnim() { return this.dataTracker.get(ANIM_STATE) == 4; }
+    public boolean isDancing() { return isDancingAnim(); }
+    public void spawnParticles(net.minecraft.particle.ParticleEffect p, int count) { if (getWorld() instanceof ServerWorld sw) sw.spawnParticles(p, getX(), getY() + 1.5, getZ(), count, 0.3, 0.3, 0.3, 0.02); }
+    public void handleMenuAction(ServerPlayerEntity p, int type, int val) { if (type == 9) teleportToOwner(p); }
 
     public void setOwnerUuid(UUID uuid) { this.ownerUuid = uuid; }
     public UUID getOwnerUuid() { return this.ownerUuid; }
