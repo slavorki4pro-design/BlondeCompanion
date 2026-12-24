@@ -19,6 +19,7 @@ public class BlondeCompanionClient implements ClientModInitializer {
         "main"
     );
 
+    public static int activePlayerCutscene = 0;
     private static int cutsceneCameraTicks = 0;
     private static Perspective savedPerspective = null;
     private static boolean wasInAfkPov = false;
@@ -31,6 +32,7 @@ public class BlondeCompanionClient implements ClientModInitializer {
             }
             client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
             cutsceneCameraTicks = ticks;
+            activePlayerCutscene = 1;
         }
     }
 
@@ -41,16 +43,17 @@ public class BlondeCompanionClient implements ClientModInitializer {
         HandledScreens.register(BlondeCompanionMod.EQUIPMENT_HANDLER_TYPE, CompanionEquipmentScreen::new);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // Возврат камеры после катсцены объятий/поглаживания
             if (cutsceneCameraTicks > 0) {
                 cutsceneCameraTicks--;
-                if (cutsceneCameraTicks == 0 && savedPerspective != null && client.options != null) {
-                    client.options.setPerspective(savedPerspective);
-                    savedPerspective = null;
+                if (cutsceneCameraTicks == 0) {
+                    activePlayerCutscene = 0;
+                    if (savedPerspective != null && client.options != null) {
+                        client.options.setPerspective(savedPerspective);
+                        savedPerspective = null;
+                    }
                 }
             }
 
-            // Камера от первого лица Марго во время AFK-катсцены с зелёным iPhone
             if (client.player != null && client.world != null) {
                 List<CompanionEntity> nearby = client.world.getEntitiesByClass(
                     CompanionEntity.class,
