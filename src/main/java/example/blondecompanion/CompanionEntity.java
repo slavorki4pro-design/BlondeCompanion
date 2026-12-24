@@ -389,13 +389,78 @@ public class CompanionEntity extends PathAwareEntity {
         if (owner != null) owner.sendMessage(Text.literal("<Марго> " + text).formatted(Formatting.LIGHT_PURPLE), false);
     }
 
-    @Override
+        @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
         if (this.ownerUuid == null) this.ownerUuid = player.getUuid();
         if (player.isSneaking() && getMode() == CompanionMode.SLEEP) { if (!getWorld().isClient) wakeUpWithMorning(); return ActionResult.SUCCESS; }
         ItemStack stack = player.getStackInHand(hand);
-        if (stack.isIn(ItemTags.MEAT) && getHealth()  4.5) margo.getNavigation().startMovingTo(chestPos.getX() + 0.5, chestPos.getY(), chestPos.getZ() + 0.5, 1.15);
+        if (stack.isIn(ItemTags.MEAT) && getMaxHealth() > getHealth()) {
+            if (!getWorld().isClient) {
+                heal(4.0F);
+                if (!player.isCreative()) stack.decrement(1);
+                if (getWorld() instanceof ServerWorld sw) sw.spawnParticles(ParticleTypes.HEART, getX(), getY() + 1.5, getZ(), 5, 0.3, 0.3, 0.3, 0.02);
+            }
+            return ActionResult.SUCCESS;
+        }
+        if (getWorld().isClient) BlondeCompanionClientHelper.openCompanionMenu(this);
+        return ActionResult.SUCCESS;
+    }
+
+    public void openEquipmentMenu(ServerPlayerEntity player) {
+        player.openHandledScreen(new NamedScreenHandlerFactory() {
+            @Override public Text getDisplayName() { return Text.literal("Рюкзак и экипировка Марго"); }
+            @Override public ScreenHandler createMenu(int syncId, net.minecraft.entity.player.PlayerInventory inv, PlayerEntity p) {
+                return new CompanionEquipmentScreenHandler(syncId, inv, new Inventory() {
+                    @Override public int size() { return 28; }
+                    @Override public boolean isEmpty() { return lootInv.isEmpty() && equipInv.isEmpty(); }
+                    @Override public ItemStack getStack(int s) { return 15 > s ? lootInv.getStack(s) : equipInv.getStack(s - 15); }
+                    @Override public ItemStack removeStack(int s, int a) { return 15 > s ? lootInv.removeStack(s, a) : equipInv.removeStack(s - 15, a); }
+                    @Override public ItemStack removeStack(int s) { return 15 > s ? lootInv.removeStack(s) : equipInv.removeStack(s - 15); }
+                    @Override public void setStack(int s, ItemStack st) { if (15 > s) lootInv.setStack(s, st); else equipInv.setStack(s - 15, st); }
+                    @Override public void markDirty() { lootInv.markDirty(); equipInv.markDirty(); }
+                    @Override public boolean canPlayerUse(PlayerEntity pl) { return true; }
+                    @Override public void clear() { lootInv.clear(); equipInv.clear(); }
+                });
+            }
+        });
+    }
+
+    @Override public void onDeath(DamageSource source) { if (!getWorld().isClient) this.dropItem(BlondeCompanionMod.CUTE_COMPANION_EGG); super.onDeath(source); }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putInt("Mode", getMode().getId()); nbt.putInt("Outfit", getOutfit());
+        nbt.putInt("OreFilter", getOreFilter()); nbt.putInt("WoodFilter", getWoodFilter()); nbt.putInt("CropFilter", getCropFilter());
+        if (ownerUuid != null) nbt.putUuid("Owner", ownerUuid);
+        NbtList l1 = new NbtList(), l2 = new NbtList();
+        for (int i = 0; lootInv.size() > i; i++) if (!lootInv.getStack(i).isEmpty()) { NbtCompound c = new NbtCompound(); c.putByte("Slot", (byte) i); l1.add(lootInv.getStack(i).encode(getRegistryManager(), c)); }
+        for (int i = 0; equipInv.size() > i; i++) if (!equipInv.getStack(i).isEmpty()) { NbtCompound c = new NbtCompound(); c.putByte("Slot", (byte) i); l2.add(equipInv.getStack(i).encode(getRegistryManager(), c)); }
+        nbt.put("LootInv", l1); nbt.put("EquipInv", l2);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if (nbt.contains("Mode")) setMode(CompanionMode.byId(nbt.getInt("Mode")));
+        if (nbt.contains("Outfit")) setOutfit(nbt.getInt("Outfit"));
+        if (nbt.contains("OreFilter")) this.dataTracker.set(ORE_FILTER, nbt.getInt("OreFilter"));
+        if (nbt.contains("WoodFilter")) this.dataTracker.set(WOOD_FILTER, nbt.getInt("WoodFilter"));
+        if (nbt.contains("CropFilter")) this.dataTracker.set(CROP_FILTER, nbt.getInt("CropFilter"));
+        if (nbt.containsUuid("Owner")) this.ownerUuid = nbt.getUuid("Owner");
+        NbtList l1 = nbt.getList("LootInv", 10), l2 = nbt.getList("EquipInv", 10);
+        for (int i = 0; l1.size() > i; i++) { NbtCompound c = l1.getCompound(i); int s = c.getByte("Slot") & 255; if (lootInv.size() > s) lootInv.setStack(s, ItemStack.fromNbtOrEmpty(getRegistryManager(), c)); }
+        for (int i = 0; l2.size() > i; i++) { NbtCompound c = l2.getCompound(i); int s = c.getByte("Slot") & 255; if (equipInv.size() > s) equipInv.setStack(s, ItemStack.fromNbtOrEmpty(getRegistryManager(), c)); }
+    }
+
+    static class DepositToPinkChestGoal extends Goal {
+        private final CompanionEntity margo; private BlockPos chestPos;
+        DepositToPinkChestGoal(CompanionEntity m) { this.margo = m; setControls(EnumSet.of(Control.MOVE)); }
+        @Override public boolean canStart() { if (!margo.forceDepositNow && !margo.isLoot80PercentFull()) return false; chestPos = margo.findNearestPinkChest(24); return chestPos != null; }
+        @Override public void tick() {
+            if (chestPos == null) return;
+            if (margo.squaredDistanceTo(chestPos.getX() + 0.5, chestPos.getY(), chestPos.getZ() + 0.5) > 4.5) margo.getNavigation().startMovingTo(chestPos.getX() + 0.5, chestPos.getY(), chestPos.getZ() + 0.5, 1.15);
             else { margo.getNavigation().stop(); margo.depositAllLootToChest(chestPos); chestPos = null; }
         }
     }
@@ -435,5 +500,29 @@ public class CompanionEntity extends PathAwareEntity {
         CompanionMineGoal(CompanionEntity m) { this.margo = m; setControls(EnumSet.of(Control.MOVE)); }
         @Override public boolean canStart() { return margo.getMode() == CompanionMode.MINE && !margo.isLoot80PercentFull(); }
         @Override public void tick() {
-            if (targetOre == null || getOrePrio(margo.getWorld().getBlockState(targetOre)) < 0) { targetOre = findBestOre(10); breakTicks = 0; }
+            if (targetOre == null || 0 > getOrePrio(margo.getWorld().getBlockState(targetOre))) { targetOre = findBestOre(10); breakTicks = 0; }
             if (targetOre == null) return;
+            if (margo.squaredDistanceTo(targetOre.getX() + 0.5, targetOre.getY(), targetOre.getZ() + 0.5) > 9.0) margo.getNavigation().startMovingTo(targetOre.getX() + 0.5, targetOre.getY(), targetOre.getZ() + 0.5, 1.05);
+            else {
+                margo.getNavigation().stop(); margo.getLookControl().lookAt(targetOre.getX() + 0.5, targetOre.getY() + 0.5, targetOre.getZ() + 0.5);
+                if (++breakTicks % 6 == 0) margo.swingHand(Hand.MAIN_HAND);
+                if (breakTicks >= 24 && margo.getWorld() instanceof ServerWorld sw) {
+                    BlockState st = sw.getBlockState(targetOre); ItemStack tool = margo.getMainHandStack();
+                    if (tool.isSuitableFor(st)) {
+                        for (ItemStack d : Block.getDroppedStacks(st, sw, targetOre, null, margo, tool)) margo.lootInv.addStack(d);
+                        sw.breakBlock(targetOre, false); tool.damage(1, sw, null, item -> {});
+                    }
+                    targetOre = null; breakTicks = 0;
+                }
+            }
+        }
+        private BlockPos findBestOre(int r) {
+            BlockPos best = null; int bestP = -1; double bestD = Double.MAX_VALUE;
+            for (BlockPos p : BlockPos.iterateOutwards(margo.getBlockPos(), r, r, r)) {
+                int pr = getOrePrio(margo.getWorld().getBlockState(p));
+                if (pr >= 0) { double d = p.getSquaredDistance(margo.getBlockPos()); if (pr > bestP || (pr == bestP && bestD > d)) { bestP = pr; bestD = d; best = p.toImmutable(); } }
+            }
+            return best;
+        }
+        private int getOrePrio(BlockState st) {
+            int f = margo.getOreFilter();
