@@ -213,6 +213,7 @@ public class CompanionEntity extends PathAwareEntity {
     }
 
     public void setOwnerUuid(UUID uuid) { this.ownerUuid = uuid; }
+    public UUID getOwnerUuid() { return this.ownerUuid; }
     public PlayerEntity getOwnerPlayer() { return ownerUuid == null ? null : getWorld().getPlayerByUuid(ownerUuid); }
 
     public void sendRareMessage(PlayerEntity player, String msg) {
