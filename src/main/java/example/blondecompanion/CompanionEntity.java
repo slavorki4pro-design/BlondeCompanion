@@ -171,10 +171,46 @@ public class CompanionEntity extends PathAwareEntity {
         this.dataTracker.set(ANIM_STATE, pose);
         this.animTimer = 0; // persistent
         setEmotion(CompanionEmotion.BLUSH);
+
+        // Snap to player and face him so the player "participates"
+        PlayerEntity owner = getOwnerPlayer();
+        if (owner != null && !getWorld().isClient) {
+            double yawRad = Math.toRadians(owner.getYaw());
+            double dist = 0.85;
+            double x = owner.getX() - Math.sin(yawRad) * dist;
+            double z = owner.getZ() + Math.cos(yawRad) * dist;
+            double y = owner.getY();
+
+            // Adjust height/offset per pose
+            if (pose == SEX_MISSIONARY) {
+                y = owner.getY() + 0.1;
+                x = owner.getX();
+                z = owner.getZ() + 0.6;
+            } else if (pose == SEX_DOGGY) {
+                y = owner.getY();
+                x = owner.getX() - Math.sin(yawRad) * 0.7;
+                z = owner.getZ() + Math.cos(yawRad) * 0.7;
+            } else if (pose == SEX_BLOWJOB) {
+                y = owner.getY();
+                x = owner.getX() - Math.sin(yawRad) * 0.55;
+                z = owner.getZ() + Math.cos(yawRad) * 0.55;
+            } else if (pose == SEX_TITJOB) {
+                y = owner.getY();
+                x = owner.getX() - Math.sin(yawRad) * 0.5;
+                z = owner.getZ() + Math.cos(yawRad) * 0.5;
+            }
+
+            this.refreshPositionAndAngles(x, y, z, owner.getYaw() + 180.0F, 0.0F);
+            this.setYaw(owner.getYaw() + 180.0F);
+            this.bodyYaw = this.getYaw();
+            this.headYaw = this.getYaw();
+            setMode(CompanionMode.SIT); // stop moving around
+        }
     }
     public void clearSexPose() {
         this.dataTracker.set(ANIM_STATE, 0);
         this.animTimer = 0;
+        setMode(CompanionMode.FOLLOW);
     }
     public void spawnParticles(net.minecraft.particle.ParticleEffect p, int count) { if (getWorld() instanceof ServerWorld sw) sw.spawnParticles(p, getX(), getY() + 1.5, getZ(), count, 0.3, 0.3, 0.3, 0.02); }
     public void handleMenuAction(ServerPlayerEntity p, int type, int val) { if (type == 9) teleportToOwner(p); }

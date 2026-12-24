@@ -13,6 +13,7 @@ public class CompanionModel extends PlayerEntityModel<CompanionEntity> {
     private final ModelPart santaHat;
     private final ModelPart eyelids;
     private final ModelPart phone3d;
+    private final ModelPart penis;
 
     public CompanionModel(ModelPart root, boolean thinArms) {
         super(root, thinArms);
@@ -22,13 +23,14 @@ public class CompanionModel extends PlayerEntityModel<CompanionEntity> {
         this.santaHat = this.head.getChild("santa_hat");
         this.eyelids = this.head.getChild("eyelids");
         this.phone3d = this.rightArm.getChild("phone_3d");
+        this.penis = this.body.getChild("penis");
         this.hat.visible = false;
-                this.jacket.visible = false;
+        this.jacket.visible = false;
         this.leftSleeve.visible = false;
         this.rightSleeve.visible = false;
         this.leftPants.visible = false;
         this.rightPants.visible = false;
-
+        this.penis.visible = false;
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -52,6 +54,13 @@ public class CompanionModel extends PlayerEntityModel<CompanionEntity> {
             "chest_right",
             ModelPartBuilder.create().uv(48, 48).cuboid(-3.75F, 1.3F, -4.1F, 3.6F, 3.8F, 3.2F),
             ModelTransform.of(0.0F, 0.0F, 0.0F, 0.30F, 0.05F, 0.0F)
+        );
+
+        // Simple square-ish penis for sex poses (player participation)
+        body.addChild(
+            "penis",
+            ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, 8.5F, -5.5F, 2.0F, 4.5F, 2.0F),
+            ModelTransform.of(0.0F, 0.0F, 0.0F, -0.6F, 0.0F, 0.0F)
         );
 
         ModelPartData head = root.getChild("head");
@@ -184,8 +193,10 @@ hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, 
         } else if (entity.isSexPose()) {
             int pose = entity.getSexPose();
             float t = animationProgress * 0.25F;
+            this.penis.visible = true;
+
             if (pose == CompanionEntity.SEX_BLOWJOB) {
-                // kneeling + head bob
+                // kneeling + head bob toward player
                 this.rightLeg.pitch = -0.6F;
                 this.leftLeg.pitch = -0.6F;
                 this.rightLeg.yaw = 0.15F;
@@ -193,6 +204,10 @@ hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, 
                 this.head.pitch = 0.55F + MathHelper.sin(t * 1.8F) * 0.18F;
                 this.rightArm.pitch = -1.1F;
                 this.leftArm.pitch = -1.1F;
+                // penis in front of face
+                this.penis.pitch = -0.9F + MathHelper.sin(t * 1.8F) * 0.1F;
+                this.penis.pivotY = 6.0F;
+                this.penis.pivotZ = -3.0F;
             } else if (pose == CompanionEntity.SEX_DOGGY) {
                 this.rightLeg.pitch = -0.9F;
                 this.leftLeg.pitch = -0.9F;
@@ -200,6 +215,10 @@ hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, 
                 this.leftArm.pitch = -1.4F;
                 this.head.pitch = 0.35F;
                 this.body.pitch = 0.15F;
+                // penis from behind
+                this.penis.pitch = -0.4F;
+                this.penis.pivotY = 9.5F;
+                this.penis.pivotZ = -6.5F + MathHelper.sin(t * 2.2F) * 0.8F;
             } else if (pose == CompanionEntity.SEX_MISSIONARY) {
                 this.rightLeg.pitch = 0.4F + MathHelper.sin(t) * 0.08F;
                 this.leftLeg.pitch = 0.4F - MathHelper.sin(t) * 0.08F;
@@ -208,13 +227,22 @@ hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, 
                 this.rightArm.pitch = -0.7F;
                 this.leftArm.pitch = -0.7F;
                 this.head.pitch = 0.25F;
+                this.penis.pitch = -0.3F;
+                this.penis.pivotY = 10.0F;
+                this.penis.pivotZ = -5.0F + MathHelper.sin(t * 1.8F) * 0.6F;
             } else if (pose == CompanionEntity.SEX_TITJOB) {
                 this.rightArm.pitch = -1.55F;
                 this.leftArm.pitch = -1.55F;
                 this.rightArm.yaw = -0.4F;
                 this.leftArm.yaw = 0.4F;
                 this.head.pitch = 0.4F;
+                // penis between breasts
+                this.penis.pitch = -0.7F;
+                this.penis.pivotY = 5.5F;
+                this.penis.pivotZ = -4.5F;
             }
+        } else {
+            this.penis.visible = false;
         }
     }
 }
