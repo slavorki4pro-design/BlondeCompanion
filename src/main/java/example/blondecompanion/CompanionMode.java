@@ -9,7 +9,8 @@ public enum CompanionMode {
     CHOP(5, "Лес"),
     FARM(6, "Ферма"),
     FISH(7, "Рыбалка"),
-    SLEEP(8, "Спать");
+    SLEEP(8, "Спать"),
+    HUNT(9, "Охота");
 
     private final int id;
     private final String label;
