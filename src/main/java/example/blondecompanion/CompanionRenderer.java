@@ -25,8 +25,9 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
         this.addFeature(new HeldItemFeatureRenderer<>(this, ctx.getHeldItemRenderer()));
         this.addFeature(new ArmorFeatureRenderer<>(
             this,
-            new PlayerEntityModel<>(ctx.getPart(EntityModelLayers.PLAYER_SLIM_INNER_ARMOR), true),
-            new PlayerEntityModel<>(ctx.getPart(EntityModelLayers.PLAYER_SLIM_OUTER_ARMOR), true),
+                        new net.minecraft.client.render.entity.model.BipedEntityModel<>(ctx.getPart(EntityModelLayers.PLAYER_SLIM_INNER_ARMOR)),
+            new net.minecraft.client.render.entity.model.BipedEntityModel<>(ctx.getPart(EntityModelLayers.PLAYER_SLIM_OUTER_ARMOR)),
+
             ctx.getModelManager()
         ));
     }
