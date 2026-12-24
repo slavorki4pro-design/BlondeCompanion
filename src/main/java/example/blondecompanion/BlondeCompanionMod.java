@@ -9,7 +9,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.fabricmc.fabric.api.screenhandler.v1.ScreenHandlerRegistry;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -81,12 +80,13 @@ public class BlondeCompanionMod implements ModInitializer {
         BlockEntityType.Builder.create(MargoPinkChestBlockEntity::new, MARGO_PINK_CHEST).build(null)
     );
 
-    @SuppressWarnings("deprecation")
-    public static final ScreenHandlerType<CompanionEquipmentScreenHandler> EQUIPMENT_HANDLER_TYPE =
-        ScreenHandlerRegistry.registerSimple(
+        public static final ScreenHandlerType<CompanionEquipmentScreenHandler> EQUIPMENT_HANDLER_TYPE =
+        Registry.register(
+            Registries.SCREEN_HANDLER,
             Identifier.of(MOD_ID, "margo_equipment"),
-            CompanionEquipmentScreenHandler::new
+            new ScreenHandlerType<>(CompanionEquipmentScreenHandler::new, net.minecraft.resource.featuretoggle.FeatureFlags.VANILLA_FEATURES)
         );
+
 
     public static final SoundEvent DANCE_MUSIC_EVENT = registerSound("dance_music");
     public static final SoundEvent VOICE_WAIT_EVENT = registerSound("voice_wait");
