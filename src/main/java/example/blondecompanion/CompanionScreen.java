@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 public class CompanionScreen extends Screen {
     private final CompanionEntity companion;
-    private int currentTab = 0; // 0 = Главная, 1 = Наряды, 2 = Шахта, 3 = Лес, 4 = Ферма
+    private int currentTab = 0;
 
     private static final String[] ORE_NAMES = {"Алмазы", "Изумруды", "Золото", "Железо", "Редстоун", "Лазурит", "Медь", "Уголь"};
     private static final String[] WOOD_NAMES = {"Дуб", "Берёза", "Ель", "Тропики", "Акация", "Тёмный дуб", "Вишня", "Мангровое"};
@@ -28,7 +28,6 @@ public class CompanionScreen extends Screen {
         int left = (this.width - boxW) / 2;
         int top = (this.height - boxH) / 2;
 
-        // Верхние вкладки навигации
         String[] tabs = {"Главная", "Наряды", "Шахта", "Лес", "Ферма"};
         int tabW = 54;
         for (int i = 0; i < tabs.length; i++) {
@@ -40,7 +39,6 @@ public class CompanionScreen extends Screen {
             }).dimensions(left + 8 + i * (tabW + 3), top + 8, tabW, 18).build());
         }
 
-        // Кнопка ТП ко мне и кнопка Рюкзака (сундучок) в правом верхнем углу
         this.addDrawableChild(ButtonWidget.builder(Text.literal("ТП"), b -> sendAction(9, 0))
             .dimensions(left + boxW - 56, top + 8, 24, 18).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§6[■]"), b -> {
@@ -49,7 +47,6 @@ public class CompanionScreen extends Screen {
         }).dimensions(left + boxW - 29, top + 8, 22, 18).build());
 
         if (currentTab == 0) {
-            // --- ВКЛАДКА 0: ГЛАВНАЯ (Режимы и действия) ---
             int col1X = left + 10;
             int y = top + 34;
             CompanionMode[] modes = CompanionMode.values();
@@ -63,7 +60,6 @@ public class CompanionScreen extends Screen {
                 }).dimensions(col1X, y + i * 19, 108, 17).build());
             }
 
-            // Правая колонка: Действия + Кнопка "Завершить задачу"
             int col2X = left + boxW - 148;
             int actY = top + 72;
             this.addDrawableChild(ButtonWidget.builder(Text.literal("Обнять ♥"), b -> {
@@ -88,14 +84,12 @@ public class CompanionScreen extends Screen {
                 this.close();
             }).dimensions(col2X + 70, actY + 24, 68, 20).build());
 
-            // Кнопка завершения текущей задачи и сдачи лута в Розовый сундук
             this.addDrawableChild(ButtonWidget.builder(Text.literal("§e✔ Завершить задачу"), b -> {
                 sendAction(13, 0);
                 this.close();
             }).dimensions(col2X, actY + 52, 138, 22).build());
 
         } else if (currentTab == 1) {
-            // --- ВКЛАДКА 1: НАРЯДЫ ---
             String[] outfits = {
                 "1. Повседневный образ (свитер и юбка)",
                 "2. Летний образ (топ и шорты)",
@@ -114,7 +108,6 @@ public class CompanionScreen extends Screen {
             }
 
         } else if (currentTab == 2) {
-            // --- ВКЛАДКА 2: ШАХТА (радиус 10 блоков, мультивыбор руд) ---
             int mask = companion.getOreFilter();
             for (int i = 0; i < ORE_NAMES.length; i++) {
                 final int bit = i;
@@ -129,7 +122,6 @@ public class CompanionScreen extends Screen {
             }
 
         } else if (currentTab == 3) {
-            // --- ВКЛАДКА 3: ЛЕС (безлимитный радиус, мультивыбор пород) ---
             int mask = companion.getWoodFilter();
             for (int i = 0; i < WOOD_NAMES.length; i++) {
                 final int bit = i;
@@ -144,7 +136,6 @@ public class CompanionScreen extends Screen {
             }
 
         } else if (currentTab == 4) {
-            // --- ВКЛАДКА 4: ФЕРМА (только созревшие грядки) ---
             int mask = companion.getCropFilter();
             for (int i = 0; i < CROP_NAMES.length; i++) {
                 final int bit = i;
@@ -172,11 +163,9 @@ public class CompanionScreen extends Screen {
         int left = (this.width - boxW) / 2;
         int top = (this.height - boxH) / 2;
 
-        // Фон окна
         context.fill(left, top, left + boxW, top + boxH, 0xCC1E141C);
         context.drawBorder(left, top, boxW, boxH, 0xFFFF85B3);
 
-        // Предпросмотр 3D-модели Марго
         int previewX = (currentTab == 0) ? (left + 128) : (left + 14);
         int previewW = 115;
         int previewY = top + 34;
@@ -190,7 +179,6 @@ public class CompanionScreen extends Screen {
             this.companion
         );
 
-        // Полоски HP и брони на главной вкладке
         if (currentTab == 0) {
             int barX = left + boxW - 148;
             int barY = top + 36;
@@ -211,3 +199,14 @@ public class CompanionScreen extends Screen {
                 case 3 -> "Лес (поиск деревьев по всей зоне):";
                 default -> "Ферма (сбор только спелых грядок):";
             };
+            context.drawTextWithShadow(this.textRenderer, hint, left + 145, top + 34, 0xFFFFB3D9);
+        }
+
+        super.render(context, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
+}
