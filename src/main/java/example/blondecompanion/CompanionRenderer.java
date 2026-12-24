@@ -46,10 +46,11 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
     protected void setupTransforms(CompanionEntity entity, MatrixStack matrices, float animationProgress, float bodyYaw, float tickDelta, float scale) {
         super.setupTransforms(entity, matrices, animationProgress, bodyYaw, tickDelta, scale);
 
-        if (entity.isCarriedState()) {
-            matrices.translate(0.0, -0.78, -0.58);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(78.0F));
+                if (entity.isCarriedState()) {
+            matrices.translate(0.0, 0.42, -0.52);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(82.0F));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(15.0F));
+
         } else if (entity.hasVehicle()) {
             if (entity.getVehicle() instanceof AbstractHorseEntity) {
                 matrices.translate(0.0, -0.68, 0.48);
