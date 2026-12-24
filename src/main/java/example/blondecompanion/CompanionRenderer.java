@@ -48,7 +48,7 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
 
           if (entity.isCarriedState()) {
             // Опускаем вниз к груди (-0.85) и выносим вперёд на руки перед игроком (-0.48)
-            matrices.translate(0.0, -0.85, -0.48);
+            matrices.translate(0.0, 0.82, -0.45);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(15.0F));
 
