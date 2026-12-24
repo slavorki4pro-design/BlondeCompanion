@@ -16,7 +16,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -26,7 +25,6 @@ import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -63,6 +61,12 @@ public class BlondeCompanionMod implements ModInitializer {
         new MargoRemoteItem(new Item.Settings().maxCount(1))
     );
 
+    public static final Item MARGO_GREEN_IPHONE = Registry.register(
+        Registries.ITEM,
+        Identifier.of(MOD_ID, "margo_green_iphone"),
+        new Item(new Item.Settings().maxCount(1))
+    );
+
     public static final Block MARGO_PINK_CHEST = Registry.register(
         Registries.BLOCK,
         Identifier.of(MOD_ID, "margo_pink_chest"),
@@ -81,13 +85,12 @@ public class BlondeCompanionMod implements ModInitializer {
         BlockEntityType.Builder.create(MargoPinkChestBlockEntity::new, MARGO_PINK_CHEST).build(null)
     );
 
-        public static final ScreenHandlerType<CompanionEquipmentScreenHandler> EQUIPMENT_HANDLER_TYPE =
+    public static final ScreenHandlerType<CompanionEquipmentScreenHandler> EQUIPMENT_HANDLER_TYPE =
         Registry.register(
             Registries.SCREEN_HANDLER,
             Identifier.of(MOD_ID, "margo_equipment"),
             new ScreenHandlerType<>(CompanionEquipmentScreenHandler::new, net.minecraft.resource.featuretoggle.FeatureFlags.VANILLA_FEATURES)
         );
-
 
     public static final SoundEvent DANCE_MUSIC_EVENT = registerSound("dance_music");
     public static final SoundEvent VOICE_WAIT_EVENT = registerSound("voice_wait");
@@ -109,6 +112,7 @@ public class BlondeCompanionMod implements ModInitializer {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
             entries.add(DIAMOND_DANCE_DISC);
             entries.add(MARGO_REMOTE);
+            entries.add(MARGO_GREEN_IPHONE);
         });
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> entries.add(MARGO_PINK_CHEST_ITEM));
 
@@ -139,7 +143,6 @@ public class BlondeCompanionMod implements ModInitializer {
             });
         });
 
-        // Команды /margotool yes и /margotool no для кнопок в чате
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(CommandManager.literal("margotool")
                 .then(CommandManager.argument("choice", StringArgumentType.word())
@@ -162,7 +165,6 @@ public class BlondeCompanionMod implements ModInitializer {
             );
         });
 
-        // Пробуждение Марго при нажатии Shift + ПКМ по спящей модели
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
             if (!world.isClient && player.isSneaking()) {
                 BlockPos pos = hitResult.getBlockPos();
@@ -179,9 +181,16 @@ public class BlondeCompanionMod implements ModInitializer {
             return ActionResult.PASS;
         });
 
-        // Выдача стартового яйца при входе в мир
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             StarterEggGrant.onPlayerJoin(handler.player);
+        });
+
+        EntitySleepEvents.ALLOW_SLEEPING.register((player, sleepingPos) -> {
+            List<CompanionEntity> list = player.getWorld().getEntitiesByClass(
+                CompanionEntity.class, new Box(sleepingPos).expand(32.0), CompanionEntity::isAlive
+            );
+            for (CompanionEntity c : list) c.callToSleepWithOwner(sleepingPos);
+            return null;
         });
     }
 }
