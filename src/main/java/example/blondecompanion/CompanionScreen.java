@@ -9,108 +9,153 @@ import net.minecraft.text.Text;
 
 public class CompanionScreen extends Screen {
     private final CompanionEntity companion;
-    private int activeTab = 0;
+    private int currentTab = 0; // 0 = Главная, 1 = Наряды, 2 = Шахта, 3 = Лес, 4 = Ферма
 
-    private static final String[] ORES = {"Алмазы", "Изумруды", "Золото", "Железо", "Редстоун", "Лазурит", "Медь", "Уголь"};
-    private static final String[] WOODS = {"Дуб", "Берёза", "Ель", "Тропики", "Акация", "Тёмный дуб", "Вишня", "Мангр"};
-    private static final String[] CROPS = {"Пшеница", "Морковь", "Картофель", "Свекла"};
+    private static final String[] ORE_NAMES = {"Алмазы", "Изумруды", "Золото", "Железо", "Редстоун", "Лазурит", "Медь", "Уголь"};
+    private static final String[] WOOD_NAMES = {"Дуб", "Берёза", "Ель", "Тропики", "Акация", "Тёмный дуб", "Вишня", "Мангровое"};
+    private static final String[] CROP_NAMES = {"Пшеница", "Морковь", "Картофель", "Свекла"};
 
     public CompanionScreen(CompanionEntity companion) {
-        super(Text.literal("Марго — Меню управления"));
+        super(Text.literal("Управление Марго"));
         this.companion = companion;
     }
 
     @Override
     protected void init() {
         this.clearChildren();
-        int w = Math.min(this.width - 16, 430);
-        int h = Math.min(this.height - 16, 255);
-        int x = (this.width - w) / 2;
-        int y = (this.height - h) / 2;
+        int boxW = Math.min(this.width - 20, 440);
+        int boxH = Math.min(this.height - 20, 250);
+        int left = (this.width - boxW) / 2;
+        int top = (this.height - boxH) / 2;
 
-        // Top tabs
-        String[] tabs = {"Главное", "Шахта", "Лес", "Ферма"};
+        // Верхние вкладки навигации
+        String[] tabs = {"Главная", "Наряды", "Шахта", "Лес", "Ферма"};
+        int tabW = 54;
         for (int i = 0; i < tabs.length; i++) {
             final int tabIdx = i;
-            this.addDrawableChild(ButtonWidget.builder(
-                    Text.literal((activeTab == i ? "§d[" : "") + tabs[i] + (activeTab == i ? "]" : "")),
-                    b -> { activeTab = tabIdx; this.init(); }
-            ).dimensions(x + 8 + i * 68, y + 6, 64, 18).build());
+            String label = (currentTab == i ? "§d[" + tabs[i] + "]" : tabs[i]);
+            this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                this.currentTab = tabIdx;
+                this.init();
+            }).dimensions(left + 8 + i * (tabW + 3), top + 8, tabW, 18).build());
         }
 
-        // Backpack & Armor button
-        this.addDrawableChild(ButtonWidget.builder(Text.literal("§6[Рюкзак/Броня]"), b -> {
-            sendAction(6, 0);
+        // Кнопка ТП ко мне и кнопка Рюкзака (сундучок) в правом верхнем углу
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("ТП"), b -> sendAction(9, 0))
+            .dimensions(left + boxW - 56, top + 8, 24, 18).build());
+        this.addDrawableChild(ButtonWidget.builder(Text.literal("§6[■]"), b -> {
+            sendAction(7, 0);
             this.close();
-        }).dimensions(x + w - 102, y + 6, 94, 18).build());
+        }).dimensions(left + boxW - 29, top + 8, 22, 18).build());
 
-        int leftX = x + 105;
-        int colW = (w - 115) / 2;
-
-        if (activeTab == 0) {
-            // 11 Modes in 2 columns (including WANDER!)
+        if (currentTab == 0) {
+            // --- ВКЛАДКА 0: ГЛАВНАЯ (Режимы и действия) ---
+            int col1X = left + 10;
+            int y = top + 34;
             CompanionMode[] modes = CompanionMode.values();
             for (int i = 0; i < modes.length; i++) {
+                final CompanionMode m = modes[i];
+                boolean active = companion.getMode() == m;
+                String title = (active ? "§a► " : "") + m.getLabel();
+                this.addDrawableChild(ButtonWidget.builder(Text.literal(title), b -> {
+                    sendAction(1, m.getId());
+                    this.init();
+                }).dimensions(col1X, y + i * 19, 108, 17).build());
+            }
+
+            // Правая колонка: Действия + Кнопка "Завершить задачу"
+            int col2X = left + boxW - 148;
+            int actY = top + 72;
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Обнять ♥"), b -> {
+                sendAction(3, 0);
+                BlondeCompanionClient.triggerThirdPersonCutscene(65);
+                this.close();
+            }).dimensions(col2X, actY, 66, 20).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Погладить"), b -> {
+                sendAction(4, 0);
+                BlondeCompanionClient.triggerThirdPersonCutscene(65);
+                this.close();
+            }).dimensions(col2X + 70, actY, 68, 20).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("На руках"), b -> {
+                sendAction(5, 0);
+                this.close();
+            }).dimensions(col2X, actY + 24, 66, 20).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Танец ♪"), b -> {
+                sendAction(6, 0);
+                this.close();
+            }).dimensions(col2X + 70, actY + 24, 68, 20).build());
+
+            // Кнопка завершения текущей задачи и сдачи лута в Розовый сундук
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("§e✔ Завершить задачу"), b -> {
+                sendAction(13, 0);
+                this.close();
+            }).dimensions(col2X, actY + 52, 138, 22).build());
+
+        } else if (currentTab == 1) {
+            // --- ВКЛАДКА 1: НАРЯДЫ ---
+            String[] outfits = {
+                "1. Повседневный образ (свитер и юбка)",
+                "2. Летний образ (топ и шорты)",
+                "3. Пляжный образ (купальник)",
+                "4. Новогодний образ (платье + 3D шапка Санты)"
+            };
+            int oy = top + 45;
+            for (int i = 0; i < outfits.length; i++) {
                 final int idx = i;
-                int col = i % 2;
-                int row = i / 2;
-                boolean active = companion.getMode() == modes[i];
-                this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal((active ? "§a✔ " : "") + modes[i].getLabel()),
-                        b -> { sendAction(1, idx); this.init(); }
-                ).dimensions(leftX + col * (colW + 4), y + 48 + row * 20, colW, 18).build());
+                boolean sel = companion.getOutfit() == idx;
+                String label = (sel ? "§d★ " : "") + outfits[i];
+                this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                    sendAction(2, idx);
+                    this.init();
+                }).dimensions(left + 145, oy + i * 28, boxW - 160, 22).build());
             }
 
-            // 4 Outfits (Full, Summer, Beach, New Year!)
-            String[] outfits = {"Обычный", "Летний", "Пляжный", "Новый год"};
-            int outW = (w - 120) / 4;
-            for (int i = 0; i < 4; i++) {
-                final int idx = i;
-                boolean active = companion.getOutfit() == i;
-                this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal((active ? "§d★" : "") + outfits[i]),
-                        b -> { sendAction(0, idx); this.init(); }
-                ).dimensions(leftX + i * (outW + 2), y + 172, outW, 18).build());
-            }
-
-            // 4 Direct Actions
-            int actW = (w - 120) / 4;
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Обнять ♥"), b -> { sendAction(2, 0); this.close(); }).dimensions(leftX, y + 194, actW, 20).build());
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Погладить"), b -> { sendAction(3, 0); this.close(); }).dimensions(leftX + actW + 2, y + 194, actW, 20).build());
-            this.addDrawableChild(ButtonWidget.builder(Text.literal(companion.isCarriedState() ? "Опустить" : "На руках"), b -> { sendAction(4, 0); this.close(); }).dimensions(leftX + (actW + 2) * 2, y + 194, actW, 20).build());
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("Танец ♫"), b -> { sendAction(5, 0); this.close(); }).dimensions(leftX + (actW + 2) * 3, y + 194, actW, 20).build());
-
-            this.addDrawableChild(ButtonWidget.builder(Text.literal("ТП ко мне"), b -> { sendAction(9, 0); this.close(); }).dimensions(x + 8, y + h - 26, 88, 18).build());
-
-        } else if (activeTab == 1) {
-            int mask = companion.getOreMask();
-            for (int i = 0; i < ORES.length; i++) {
+        } else if (currentTab == 2) {
+            // --- ВКЛАДКА 2: ШАХТА (радиус 10 блоков, мультивыбор руд) ---
+            int mask = companion.getOreFilter();
+            for (int i = 0; i < ORE_NAMES.length; i++) {
                 final int bit = i;
-                boolean on = (mask & (1 << i)) != 0;
-                this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal((on ? "§a[✔] " : "§7[ ] ") + ORES[i]),
-                        b -> { sendAction(10, bit); this.init(); }
-                ).dimensions(leftX + (i % 2) * (colW + 4), y + 54 + (i / 2) * 24, colW, 20).build());
+                boolean on = (mask & (1 << bit)) != 0;
+                int bx = left + 145 + (i % 2) * 138;
+                int by = top + 48 + (i / 2) * 26;
+                String label = (on ? "§a[✔] " : "§7[ ] ") + ORE_NAMES[i];
+                this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                    sendAction(10, bit);
+                    this.init();
+                }).dimensions(bx, by, 132, 20).build());
             }
-        } else if (activeTab == 2) {
-            int mask = companion.getWoodMask();
-            for (int i = 0; i < WOODS.length; i++) {
+
+        } else if (currentTab == 3) {
+            // --- ВКЛАДКА 3: ЛЕС (безлимитный радиус, мультивыбор пород) ---
+            int mask = companion.getWoodFilter();
+            for (int i = 0; i < WOOD_NAMES.length; i++) {
                 final int bit = i;
-                boolean on = (mask & (1 << i)) != 0;
-                this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal((on ? "§a[✔] " : "§7[ ] ") + WOODS[i]),
-                        b -> { sendAction(11, bit); this.init(); }
-                ).dimensions(leftX + (i % 2) * (colW + 4), y + 54 + (i / 2) * 24, colW, 20).build());
+                boolean on = (mask & (1 << bit)) != 0;
+                int bx = left + 145 + (i % 2) * 138;
+                int by = top + 48 + (i / 2) * 26;
+                String label = (on ? "§a[✔] " : "§7[ ] ") + WOOD_NAMES[i];
+                this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                    sendAction(11, bit);
+                    this.init();
+                }).dimensions(bx, by, 132, 20).build());
             }
-        } else {
-            int mask = companion.getCropMask();
-            for (int i = 0; i < CROPS.length; i++) {
+
+        } else if (currentTab == 4) {
+            // --- ВКЛАДКА 4: ФЕРМА (только созревшие грядки) ---
+            int mask = companion.getCropFilter();
+            for (int i = 0; i < CROP_NAMES.length; i++) {
                 final int bit = i;
-                boolean on = (mask & (1 << i)) != 0;
-                this.addDrawableChild(ButtonWidget.builder(
-                        Text.literal((on ? "§a[✔] " : "§7[ ] ") + CROPS[i]),
-                        b -> { sendAction(12, bit); this.init(); }
-                ).dimensions(leftX + (i % 2) * (colW + 4), y + 54 + (i / 2) * 26, colW, 22).build());
+                boolean on = (mask & (1 << bit)) != 0;
+                int bx = left + 145;
+                int by = top + 48 + i * 28;
+                String label = (on ? "§a[✔] " : "§7[ ] ") + CROP_NAMES[i];
+                this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                    sendAction(12, bit);
+                    this.init();
+                }).dimensions(bx, by, 180, 22).build());
             }
         }
     }
@@ -122,31 +167,47 @@ public class CompanionScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         this.renderBackground(context, mouseX, mouseY, delta);
-        int w = Math.min(this.width - 16, 430);
-        int h = Math.min(this.height - 16, 255);
-        int x = (this.width - w) / 2;
-        int y = (this.height - h) / 2;
+        int boxW = Math.min(this.width - 20, 440);
+        int boxH = Math.min(this.height - 20, 250);
+        int left = (this.width - boxW) / 2;
+        int top = (this.height - boxH) / 2;
 
-        context.fill(x, y, x + w, y + h, 0xEE2B1624);
-        context.drawBorder(x, y, w, h, 0xFFFF88B8);
+        // Фон окна
+        context.fill(left, top, left + boxW, top + boxH, 0xCC1E141C);
+        context.drawBorder(left, top, boxW, boxH, 0xFFFF85B3);
 
-        int hp = (int) Math.ceil(companion.getHealth());
-        int maxHp = (int) Math.ceil(companion.getMaxHealth());
-        int armor = companion.getArmor();
-        context.drawTextWithShadow(this.textRenderer, "§c♥ HP: " + hp + "/" + maxHp, x + 10, y + 30, 0xFFFFFF);
-        context.fill(x + 10, y + 40, x + 95, y + 45, 0xFF441111);
-        context.fill(x + 10, y + 40, x + 10 + (int) (85.0f * hp / Math.max(1, maxHp)), y + 45, 0xFFFF4466);
+        // Предпросмотр 3D-модели Марго
+        int previewX = (currentTab == 0) ? (left + 128) : (left + 14);
+        int previewW = 115;
+        int previewY = top + 34;
+        int previewH = boxH - 44;
+        context.fill(previewX, previewY, previewX + previewW, previewY + previewH, 0x88000000);
+        InventoryScreen.drawEntity(
+            context,
+            previewX, previewY, previewX + previewW, previewY + previewH,
+            52, 0.0625F,
+            mouseX, mouseY,
+            this.companion
+        );
 
-        context.drawTextWithShadow(this.textRenderer, "§b🛡 Броня: " + armor, x + 10, y + 50, 0xFFFFFF);
-        context.fill(x + 10, y + 60, x + 95, y + 65, 0xFF112244);
-        context.fill(x + 10, y + 60, x + 10 + (int) (85.0f * Math.min(20, armor) / 20.0f), y + 65, 0xFF55BBFF);
+        // Полоски HP и брони на главной вкладке
+        if (currentTab == 0) {
+            int barX = left + boxW - 148;
+            int barY = top + 36;
+            float hpRatio = Math.max(0.0F, Math.min(1.0F, companion.getHealth() / companion.getMaxHealth()));
+            context.drawTextWithShadow(this.textRenderer, "HP: " + (int) companion.getHealth() + "/" + (int) companion.getMaxHealth(), barX, barY, 0xFFFF6688);
+            context.fill(barX, barY + 10, barX + 138, barY + 15, 0xFF331111);
+            context.fill(barX, barY + 10, barX + (int) (138 * hpRatio), barY + 15, 0xFFFF3355);
 
-        context.fill(x + 10, y + 70, x + 95, y + h - 32, 0x88160A12);
-        InventoryScreen.drawEntity(context, x + 12, y + 72, x + 93, y + h - 34, 34, 0.0625F, mouseX, mouseY, companion);
-
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean shouldPause() { return false; }
-}
+            int armor = companion.getArmor();
+            float armRatio = Math.min(1.0F, armor / 20.0F);
+            context.drawTextWithShadow(this.textRenderer, "Броня: " + armor, barX, barY + 18, 0xFF66CCFF);
+            context.fill(barX, barY + 28, barX + 138, barY + 33, 0xFF112233);
+            context.fill(barX, barY + 28, barX + (int) (138 * armRatio), barY + 33, 0xFF33AAFF);
+        } else {
+            String hint = switch (currentTab) {
+                case 1 -> "Выберите наряд для Марго:";
+                case 2 -> "Шахта (радиус 10 блоков, приоритет ценных руд):";
+                case 3 -> "Лес (поиск деревьев по всей зоне):";
+                default -> "Ферма (сбор только спелых грядок):";
+            };
