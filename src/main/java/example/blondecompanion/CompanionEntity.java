@@ -457,16 +457,27 @@ public class CompanionEntity extends PathAwareEntity {
         return ActionResult.SUCCESS;
     }
 
-    public void openEquipmentMenu(ServerPlayerEntity player) {
+        public void openEquipmentMenu(ServerPlayerEntity player) {
         player.openHandledScreen(new NamedScreenHandlerFactory() {
             @Override
             public Text getDisplayName() { return Text.literal("Рюкзак и экипировка Марго"); }
             @Override
             public ScreenHandler createMenu(int syncId, net.minecraft.entity.player.PlayerInventory inv, PlayerEntity p) {
-                return new CompanionEquipmentScreenHandler(syncId, inv, lootInv, equipInv);
+                return new CompanionEquipmentScreenHandler(syncId, inv, new net.minecraft.inventory.Inventory() {
+                    @Override public int size() { return 28; }
+                    @Override public boolean isEmpty() { return lootInv.isEmpty() && equipInv.isEmpty(); }
+                    @Override public ItemStack getStack(int slot) { return slot < 15 ? lootInv.getStack(slot) : equipInv.getStack(slot - 15); }
+                    @Override public ItemStack removeStack(int slot, int amount) { return slot < 15 ? lootInv.removeStack(slot, amount) : equipInv.removeStack(slot - 15, amount); }
+                    @Override public ItemStack removeStack(int slot) { return slot < 15 ? lootInv.removeStack(slot) : equipInv.removeStack(slot - 15); }
+                    @Override public void setStack(int slot, ItemStack stack) { if (slot < 15) lootInv.setStack(slot, stack); else equipInv.setStack(slot - 15, stack); }
+                    @Override public void markDirty() { lootInv.markDirty(); equipInv.markDirty(); }
+                    @Override public boolean canPlayerUse(PlayerEntity pl) { return true; }
+                    @Override public void clear() { lootInv.clear(); equipInv.clear(); }
+                });
             }
         });
     }
+
 
     public void callToSleepWithOwner(BlockPos ownerBedPos) {
         setMode(CompanionMode.SLEEP);
