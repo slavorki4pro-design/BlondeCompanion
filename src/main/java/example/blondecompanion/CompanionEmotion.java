@@ -1,24 +1,17 @@
 package example.blondecompanion;
 
 public enum CompanionEmotion {
-    HAPPY(0, "Радость"),
-    ANGRY(1, "Злость"),
-    SHY(2, "Смущение"),
-    SURPRISED(3, "Удивление"),
-    LOVE(4, "Любовь");
+    HAPPY(0),
+    LOVE(1),
+    BLUSH(2),
+    SAD(3);
 
-    public final int id;
-    public final String label;
-
-    CompanionEmotion(int id, String label) {
-        this.id = id;
-        this.label = label;
-    }
+    private final int id;
+    CompanionEmotion(int id) { this.id = id; }
+    public int getId() { return id; }
 
     public static CompanionEmotion byId(int id) {
-        for (CompanionEmotion e : values()) {
-            if (e.id == id) return e;
-        }
+        for (CompanionEmotion e : values()) if (e.id == id) return e;
         return HAPPY;
     }
 }
