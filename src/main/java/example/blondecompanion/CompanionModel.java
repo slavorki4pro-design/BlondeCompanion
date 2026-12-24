@@ -196,18 +196,22 @@ hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, 
             this.penis.visible = true;
 
             if (pose == CompanionEntity.SEX_BLOWJOB) {
-                // kneeling + head bob toward player
-                this.rightLeg.pitch = -0.6F;
-                this.leftLeg.pitch = -0.6F;
-                this.rightLeg.yaw = 0.15F;
-                this.leftLeg.yaw = -0.15F;
-                this.head.pitch = 0.55F + MathHelper.sin(t * 1.8F) * 0.18F;
-                this.rightArm.pitch = -1.1F;
-                this.leftArm.pitch = -1.1F;
-                // penis in front of face
-                this.penis.pitch = -0.9F + MathHelper.sin(t * 1.8F) * 0.1F;
-                this.penis.pivotY = 6.0F;
-                this.penis.pivotZ = -3.0F;
+                // proper kneeling + sucking head bob
+                this.rightLeg.pitch = -0.85F;
+                this.leftLeg.pitch = -0.85F;
+                this.rightLeg.yaw = 0.12F;
+                this.leftLeg.yaw = -0.12F;
+                this.body.pitch = 0.28F;
+                this.head.pitch = 0.78F + MathHelper.sin(t * 2.1F) * 0.22F;
+                this.head.yaw = MathHelper.sin(t * 0.7F) * 0.08F;
+                this.rightArm.pitch = -1.35F;
+                this.leftArm.pitch = -1.35F;
+                this.rightArm.yaw = -0.25F;
+                this.leftArm.yaw = 0.25F;
+                // penis at mouth
+                this.penis.pitch = -1.05F + MathHelper.sin(t * 2.1F) * 0.12F;
+                this.penis.pivotY = 5.2F;
+                this.penis.pivotZ = -2.2F;
             } else if (pose == CompanionEntity.SEX_DOGGY) {
                 this.rightLeg.pitch = -0.9F;
                 this.leftLeg.pitch = -0.9F;

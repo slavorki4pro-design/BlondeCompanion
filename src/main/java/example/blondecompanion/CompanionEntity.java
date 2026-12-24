@@ -204,13 +204,14 @@ public class CompanionEntity extends PathAwareEntity {
             this.setYaw(owner.getYaw() + 180.0F);
             this.bodyYaw = this.getYaw();
             this.headYaw = this.getYaw();
-            setMode(CompanionMode.SIT); // stop moving around
+            this.getNavigation().stop();
+            this.setTarget(null);
+            // Do NOT set SIT mode - it forces the sitting animation which looks wrong
         }
     }
     public void clearSexPose() {
         this.dataTracker.set(ANIM_STATE, 0);
         this.animTimer = 0;
-        setMode(CompanionMode.FOLLOW);
     }
     public void spawnParticles(net.minecraft.particle.ParticleEffect p, int count) { if (getWorld() instanceof ServerWorld sw) sw.spawnParticles(p, getX(), getY() + 1.5, getZ(), count, 0.3, 0.3, 0.3, 0.02); }
     public void handleMenuAction(ServerPlayerEntity p, int type, int val) { if (type == 9) teleportToOwner(p); }
@@ -235,6 +236,38 @@ public class CompanionEntity extends PathAwareEntity {
             PlayerEntity owner = getOwnerPlayer();
             if (owner != null) {
                 if (this.ownerUuid == null) this.ownerUuid = owner.getUuid();
+
+                // Keep companion locked relative to player during sex poses
+                if (isSexPose() && !isCarriedState() && !hasVehicle()) {
+                    double yawRad = Math.toRadians(owner.getYaw());
+                    int pose = getSexPose();
+                    double dist = 0.7;
+                    double x = owner.getX() - Math.sin(yawRad) * dist;
+                    double z = owner.getZ() + Math.cos(yawRad) * dist;
+                    double y = owner.getY();
+                    if (pose == SEX_MISSIONARY) {
+                        x = owner.getX(); z = owner.getZ() + 0.55; y = owner.getY() + 0.05;
+                    } else if (pose == SEX_DOGGY) {
+                        dist = 0.75;
+                        x = owner.getX() - Math.sin(yawRad) * dist;
+                        z = owner.getZ() + Math.cos(yawRad) * dist;
+                    } else if (pose == SEX_BLOWJOB) {
+                        dist = 0.5;
+                        x = owner.getX() - Math.sin(yawRad) * dist;
+                        z = owner.getZ() + Math.cos(yawRad) * dist;
+                        y = owner.getY() - 0.15; // lower for kneeling
+                    } else if (pose == SEX_TITJOB) {
+                        dist = 0.45;
+                        x = owner.getX() - Math.sin(yawRad) * dist;
+                        z = owner.getZ() + Math.cos(yawRad) * dist;
+                    }
+                    this.setPosition(x, y, z);
+                    this.setYaw(owner.getYaw() + 180.0F);
+                    this.bodyYaw = this.getYaw();
+                    this.headYaw = this.getYaw();
+                    this.getNavigation().stop();
+                }
+
                 MargoVehicleRideHandler.tickVehicleAndCarry(this, owner);
                 if (!isCarriedState() && !hasVehicle() && distanceTo(owner) < 8.0F) {
                     if (owner.getPos().squaredDistanceTo(lastOwnerPos) < 0.002) {

@@ -84,9 +84,9 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
             int pose = entity.getSexPose();
             float t = (entity.age + tickDelta) * 0.15f;
             if (pose == CompanionEntity.SEX_BLOWJOB) {
-                // kneeling
-                matrices.translate(0.0, -0.55, 0.0);
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(15.0F));
+                // proper kneeling (lower body, slight lean forward)
+                matrices.translate(0.0, -0.72, 0.12);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(25.0F));
             } else if (pose == CompanionEntity.SEX_DOGGY) {
                 // on all fours
                 matrices.translate(0.0, -0.35, 0.15);
