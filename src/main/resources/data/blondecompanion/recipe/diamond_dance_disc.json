@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["DDD", "DDD", "DDD"],
+  "key": { "D": { "item": "minecraft:diamond" } },
+  "result": { "id": "blondecompanion:diamond_dance_disc", "count": 1 }
+}
