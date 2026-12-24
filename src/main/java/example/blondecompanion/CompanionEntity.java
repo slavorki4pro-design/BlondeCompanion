@@ -175,3 +175,187 @@ public class CompanionEntity extends PathAwareEntity {
                 if (!isCarriedState() && !hasVehicle() && distanceTo(owner) < 8.0F) {
                     if (owner.getPos().squaredDistanceTo(lastOwnerPos) < 0.002) {
                         if (++afkTicks == 6000) {
+                                                        this.dataTracker.set(AFK_PHONE_SCENE, MargoAfkPhoneHandler.pickRandomPhoneScene(this));
+                            this.afkPhoneTimer = 140;
+                            getWorld().playSound(null, getBlockPos(), BlondeCompanionMod.VOICE_AFK_EVENT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                        }
+                        if (afkPhoneTimer > 0) {
+                            MargoAfkPhoneHandler.tickPhoneCutscene(this, owner, getAfkPhoneScene(), --afkPhoneTimer);
+                            if (afkPhoneTimer == 0) this.dataTracker.set(AFK_PHONE_SCENE, 0);
+                        }
+                    } else {
+                        afkTicks = 0; afkPhoneTimer = 0;
+                        if (getAfkPhoneScene() != 0) this.dataTracker.set(AFK_PHONE_SCENE, 0);
+                    }
+                    lastOwnerPos = owner.getPos();
+                }
+            }
+        }
+    }
+
+    private void syncEquipToEntity() {
+        equipStack(EquipmentSlot.HEAD, equipInv.getStack(0));
+        equipStack(EquipmentSlot.CHEST, equipInv.getStack(1));
+        equipStack(EquipmentSlot.LEGS, equipInv.getStack(2));
+        equipStack(EquipmentSlot.FEET, equipInv.getStack(3));
+        CompanionMode mode = getMode();
+        ItemStack best = ItemStack.EMPTY;
+        for (int i = 4; i < 13; i++) {
+            ItemStack st = equipInv.getStack(i);
+            if (st.isEmpty()) continue;
+            if ((mode == CompanionMode.GUARD || getTarget() != null) && st.getItem() instanceof SwordItem) { best = st; break; }
+            if (mode == CompanionMode.MINE && st.getItem() instanceof PickaxeItem) { best = st; break; }
+            if (mode == CompanionMode.CHOP && st.getItem() instanceof AxeItem) { best = st; break; }
+            if (mode == CompanionMode.FISH && st.getItem() instanceof FishingRodItem) { best = st; break; }
+            if (mode == CompanionMode.FARM && st.getItem() instanceof HoeItem) { best = st; break; }
+        }
+        if (best.isEmpty()) best = equipInv.getStack(4);
+        equipStack(EquipmentSlot.MAINHAND, best);
+    }
+
+    private void checkToolRequirementForMode(CompanionMode mode) {
+        String needed = switch (mode) {
+            case MINE -> "pickaxe"; case CHOP -> "axe"; case FISH -> "rod"; case GUARD, HUNT -> "sword"; default -> null;
+        };
+        if (needed == null || hasToolTypeInHotbar(needed)) return;
+        if (tryTakeToolFromPinkChest(needed)) { sendRareMessage("Взяла инструмент из своего розового сундучка!"); return; }
+        this.pendingToolRequest = needed;
+        PlayerEntity owner = getOwnerPlayer();
+        if (owner != null) {
+            String ru = switch (needed) { case "pickaxe" -> "кирки"; case "axe" -> "топора"; case "rod" -> "удочки"; default -> "меча"; };
+            Text msg = Text.literal("<Марго> У меня нет " + ru + " и в сундуке пусто. Дашь мне? ")
+                .append(Text.literal("[Дать]").formatted(Formatting.GREEN, Formatting.BOLD).styled(s -> s.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/margotool yes"))))
+                .append(Text.literal(" "))
+                .append(Text.literal("[Не сейчас]").formatted(Formatting.RED).styled(s -> s.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/margotool no"))));
+            owner.sendMessage(msg, false);
+        }
+    }
+
+    private boolean hasToolTypeInHotbar(String type) {
+        for (int i = 4; i < 13; i++) if (matchesToolType(equipInv.getStack(i), type)) return true;
+        return false;
+    }
+
+    private boolean matchesToolType(ItemStack st, String type) {
+        if (st.isEmpty()) return false;
+        return switch (type) {
+            case "pickaxe" -> st.getItem() instanceof PickaxeItem;
+            case "axe" -> st.getItem() instanceof AxeItem;
+            case "rod" -> st.getItem() instanceof FishingRodItem;
+            case "sword" -> st.getItem() instanceof SwordItem;
+            default -> false;
+        };
+    }
+
+    private boolean tryTakeToolFromPinkChest(String type) {
+        BlockPos chestPos = findNearestPinkChest(24);
+        if (chestPos != null && getWorld().getBlockEntity(chestPos) instanceof Inventory inv) {
+            for (int s = 0; s < inv.size(); s++) {
+                ItemStack st = inv.getStack(s);
+                if (matchesToolType(st, type)) {
+                    for (int h = 4; h < 13; h++) {
+                        if (equipInv.getStack(h).isEmpty()) {
+                            equipInv.setStack(h, st.copy()); inv.setStack(s, ItemStack.EMPTY); inv.markDirty();
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    public void acceptRequestedTool(ServerPlayerEntity player) {
+        if (pendingToolRequest == null) return;
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            ItemStack st = player.getInventory().getStack(i);
+            if (matchesToolType(st, pendingToolRequest)) {
+                for (int h = 4; h < 13; h++) {
+                    if (equipInv.getStack(h).isEmpty()) {
+                        equipInv.setStack(h, st.copy()); player.getInventory().setStack(i, ItemStack.EMPTY);
+                        pendingToolRequest = null;
+                        player.sendMessage(Text.literal("<Марго> Спасибо! Уже бегу работать ♥").formatted(Formatting.LIGHT_PURPLE), false);
+                        return;
+                    }
+                }
+            }
+        }
+        player.sendMessage(Text.literal("<Марго> У тебя в инвентаре тоже не нашлось этого инструмента..."), false);
+        pendingToolRequest = null;
+    }
+
+    public void declineRequestedTool(ServerPlayerEntity player) {
+        pendingToolRequest = null; setMode(CompanionMode.FOLLOW);
+        player.sendMessage(Text.literal("<Марго> Хорошо, тогда просто побуду рядом!"), false);
+    }
+
+    public void finishCurrentTaskAndDeposit(ServerPlayerEntity player) {
+        getNavigation().stop(); setTarget(null); this.forceDepositNow = true; setMode(CompanionMode.FOLLOW);
+        if (!lootInv.isEmpty()) player.sendMessage(Text.literal("<Марго> Заканчиваю работу! Отношу добычу в свой розовый сундук...").formatted(Formatting.LIGHT_PURPLE), false);
+        else { this.forceDepositNow = false; player.sendMessage(Text.literal("<Марго> Задача завершена, рюкзак пуст — я рядом!"), false); }
+    }
+
+    public BlockPos findNearestPinkChest(int radius) {
+        BlockPos origin = getBlockPos(), best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.iterateOutwards(origin, radius, 8, radius)) {
+            if (getWorld().getBlockState(pos).isOf(BlondeCompanionMod.MARGO_PINK_CHEST)) {
+                double d = pos.getSquaredDistance(origin);
+                if (d < bestDist) { bestDist = d; best = pos.toImmutable(); }
+            }
+        }
+        return best;
+    }
+
+    public boolean isLoot80PercentFull() {
+        int filled = 0;
+        for (int i = 0; i < lootInv.size(); i++) if (!lootInv.getStack(i).isEmpty()) filled++;
+        return filled >= 12;
+    }
+
+    public void depositAllLootToChest(BlockPos chestPos) {
+        if (getWorld().getBlockEntity(chestPos) instanceof Inventory inv) {
+            for (int i = 0; i < lootInv.size(); i++) {
+                ItemStack stack = lootInv.getStack(i);
+                if (stack.isEmpty()) continue;
+                for (int s = 0; s < inv.size(); s++) {
+                    ItemStack target = inv.getStack(s);
+                    if (target.isEmpty()) { inv.setStack(s, stack.copy()); lootInv.setStack(i, ItemStack.EMPTY); break; }
+                    else if (ItemStack.areItemsAndComponentsEqual(target, stack) && target.getCount() < target.getMaxCount()) {
+                        int add = Math.min(stack.getCount(), target.getMaxCount() - target.getCount());
+                        target.increment(add); stack.decrement(add);
+                        if (stack.isEmpty()) { lootInv.setStack(i, ItemStack.EMPTY); break; }
+                    }
+                }
+            }
+            inv.markDirty(); this.forceDepositNow = false;
+            sendRareMessage("Сложила всю добычу в свой розовый сундук!");
+        }
+    }
+
+    public void startHugCutscene(ServerPlayerEntity player) {
+        setEmotion(CompanionEmotion.LOVE); this.dataTracker.set(ANIM_STATE, 1); this.animTimer = 65;
+        getLookControl().lookAt(player);
+        getWorld().playSound(null, getBlockPos(), BlondeCompanionMod.VOICE_HUG_EVENT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        if (getWorld() instanceof ServerWorld sw) sw.spawnParticles(ParticleTypes.HEART, getX(), getY() + 1.5, getZ(), 6, 0.3, 0.3, 0.3, 0.02);
+    }
+
+    public void startPetCutscene(ServerPlayerEntity player) {
+        setEmotion(CompanionEmotion.BLUSH); this.dataTracker.set(ANIM_STATE, isSitting() ? 3 : 2); this.animTimer = 65;
+        getLookControl().lookAt(player);
+        getWorld().playSound(null, getBlockPos(), BlondeCompanionMod.VOICE_PET_EVENT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+        if (getWorld() instanceof ServerWorld sw) sw.spawnParticles(ParticleTypes.HEART, getX(), getY() + 1.4, getZ(), 5, 0.25, 0.25, 0.25, 0.02);
+    }
+
+    public void toggleBridalCarry(ServerPlayerEntity player) {
+        if (isCarriedState()) stopBridalCarry(player);
+        else { this.dataTracker.set(CARRIED_STATE, true); startRiding(player, true); MargoVehicleRideHandler.syncPassengers(player, player); setEmotion(CompanionEmotion.LOVE); }
+    }
+
+    public void stopBridalCarry(ServerPlayerEntity player) {
+        this.dataTracker.set(CARRIED_STATE, false); stopRiding(); MargoVehicleRideHandler.syncPassengers(player, player);
+        refreshPositionAndAngles(player.getX() + 0.6, player.getY(), player.getZ() + 0.6, player.getYaw(), 0.0F);
+    }
+
+    public void startCoupleDance(ServerPlayerEntity player) {
+
