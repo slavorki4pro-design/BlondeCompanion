@@ -1,0 +1,8 @@
+{
+  "dance_music": { "sounds": [ { "name": "blondecompanion:dance_music", "stream": true } ] },
+  "voice_wait": { "sounds": [ "blondecompanion:voice_wait" ] },
+  "voice_afk": { "sounds": [ "blondecompanion:voice_afk" ] },
+  "voice_meat": { "sounds": [ "blondecompanion:voice_meat" ] },
+  "voice_hug": { "sounds": [ "blondecompanion:voice_hug" ] },
+  "voice_pet": { "sounds": [ "blondecompanion:voice_pet" ] }
+}
