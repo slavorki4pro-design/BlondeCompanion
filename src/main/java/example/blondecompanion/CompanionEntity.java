@@ -3,7 +3,6 @@ package example.blondecompanion;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.enums.BedPart;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -15,7 +14,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.*;
@@ -188,7 +186,6 @@ public class CompanionEntity extends PathAwareEntity {
         if (!getWorld().isClient) {
             syncEquipToEntity();
 
-            // Реген здоровья со временем как у прирученной собаки
             if (this.getHealth() < this.getMaxHealth() && ++regenTicks >= 80) {
                 regenTicks = 0;
                 this.heal(1.0F);
@@ -199,3 +196,9 @@ public class CompanionEntity extends PathAwareEntity {
                 if (animTimer == 0) {
                     this.dataTracker.set(ANIM_STATE, 0);
                 }
+            }
+
+            if (getMode() == CompanionMode.SLEEP && getWorld().isDay()) {
+                wakeUpWithMorning();
+            }
+
