@@ -360,7 +360,7 @@ public class CompanionEntity extends PathAwareEntity {
                     .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Text.literal("Передать Марго")))))
             .append(Text.literal(" "))
             .append(Text.literal("[Не сейчас]").formatted(Formatting.RED)
-                .styled(s -> s.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/margotool no")))));
+                .styled(s -> s.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/margotool no"))));
         owner.sendMessage(msg, false);
     }
 
