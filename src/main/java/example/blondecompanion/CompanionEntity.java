@@ -178,9 +178,27 @@ public class CompanionEntity extends PathAwareEntity {
                 MargoVehicleRideHandler.tickVehicleAndCarry(this, owner);
                 if (!isCarriedState() && !hasVehicle() && distanceTo(owner) < 8.0F) {
                     if (owner.getPos().squaredDistanceTo(lastOwnerPos) < 0.002) {
-                        if (++afkTicks == 6000) {
+                                               if (++afkTicks == 6000) {
+                            this.dataTracker.set(AFK_PHONE_SCENE, MargoAfkPhoneHandler.pickRandomPhoneScene(this));
+                            this.afkPhoneTimer = 140;
+                            getWorld().playSound(null, getBlockPos(), BlondeCompanionMod.VOICE_AFK_EVENT, SoundCategory.PLAYERS, 1.0F, 1.0F);
+                        }
+                        if (afkPhoneTimer > 0) {
+                            MargoAfkPhoneHandler.tickPhoneCutscene(this, owner, getAfkPhoneScene(), --afkPhoneTimer);
+                            if (afkPhoneTimer == 0) this.dataTracker.set(AFK_PHONE_SCENE, 0);
+                        }
+                    } else {
+                        afkTicks = 0; afkPhoneTimer = 0;
+                        if (getAfkPhoneScene() != 0) this.dataTracker.set(AFK_PHONE_SCENE, 0);
+                    }
+                    lastOwnerPos = owner.getPos();
+                }
+            }
+        }
+    }
 
-                                private void syncEquipToEntity() {
+    private void syncEquipToEntity() {
+
         equipStack(EquipmentSlot.HEAD, equipInv.getStack(0));
         equipStack(EquipmentSlot.CHEST, equipInv.getStack(1));
         equipStack(EquipmentSlot.LEGS, equipInv.getStack(2));
