@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "blondecompanion",
+  "version": "${version}",
+  "name": "Blonde Companion",
+  "description": "Margo companion mod with 3D model, mining/chopping/farming filters, and AFK green iPhone.",
+  "authors": ["You"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["example.blondecompanion.BlondeCompanionMod"],
+    "client": ["example.blondecompanion.BlondeCompanionClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
