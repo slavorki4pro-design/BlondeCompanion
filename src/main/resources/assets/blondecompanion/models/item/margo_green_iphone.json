@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "blondecompanion:item/margo_green_iphone"
+  }
+}

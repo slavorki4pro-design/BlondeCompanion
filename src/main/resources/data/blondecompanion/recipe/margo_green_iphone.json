@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LGL",
+    "IRI",
+    "LIL"
+  ],
+  "key": {
+    "L": { "item": "minecraft:lime_dye" },
+    "G": { "item": "minecraft:glass_pane" },
+    "I": { "item": "minecraft:iron_ingot" },
+    "R": { "item": "minecraft:redstone" }
+  },
+  "result": {
+    "id": "blondecompanion:margo_green_iphone",
+    "count": 1
+  }
+}
