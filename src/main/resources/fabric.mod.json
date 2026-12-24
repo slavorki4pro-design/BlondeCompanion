@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "blondecompanion",
+  "version": "${version}",
+  "name": "Blonde Companion Margo",
+  "description": "Margo companion mod with 3D outfits, smart mining, farming, vehicles and cutscenes.",
+  "authors": ["slavorki4pro"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "example.blondecompanion.BlondeCompanionMod"
+    ],
+    "client": [
+      "example.blondecompanion.BlondeCompanionClient"
+    ]
+  },
+  "mixins": [
+    "blondecompanion.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
