@@ -64,7 +64,11 @@ public class CompanionEntity extends PathAwareEntity {
     public final SimpleInventory equipInv = new SimpleInventory(13);
 
     private UUID ownerUuid;
-    private int animTimer = 0, afkTicks = 0, afkPhoneTimer = 0, chatCooldown = 0, regenTicks = 0;
+    private int animTimer = 0;
+    private int afkTicks = 0;
+    private int afkPhoneTimer = 0;
+    private int chatCooldown = 0;
+    private int regenTicks = 0;
     private Vec3d lastOwnerPos = Vec3d.ZERO;
     private String pendingToolRequest = null;
     private boolean forceDepositNow = false;
@@ -175,25 +179,8 @@ public class CompanionEntity extends PathAwareEntity {
                 if (!isCarriedState() && !hasVehicle() && distanceTo(owner) < 8.0F) {
                     if (owner.getPos().squaredDistanceTo(lastOwnerPos) < 0.002) {
                         if (++afkTicks == 6000) {
-                                                        this.dataTracker.set(AFK_PHONE_SCENE, MargoAfkPhoneHandler.pickRandomPhoneScene(this));
-                            this.afkPhoneTimer = 140;
-                            getWorld().playSound(null, getBlockPos(), BlondeCompanionMod.VOICE_AFK_EVENT, SoundCategory.PLAYERS, 1.0F, 1.0F);
-                        }
-                        if (afkPhoneTimer > 0) {
-                            MargoAfkPhoneHandler.tickPhoneCutscene(this, owner, getAfkPhoneScene(), --afkPhoneTimer);
-                            if (afkPhoneTimer == 0) this.dataTracker.set(AFK_PHONE_SCENE, 0);
-                        }
-                    } else {
-                        afkTicks = 0; afkPhoneTimer = 0;
-                        if (getAfkPhoneScene() != 0) this.dataTracker.set(AFK_PHONE_SCENE, 0);
-                    }
-                    lastOwnerPos = owner.getPos();
-                }
-            }
-        }
-    }
 
-    private void syncEquipToEntity() {
+                                private void syncEquipToEntity() {
         equipStack(EquipmentSlot.HEAD, equipInv.getStack(0));
         equipStack(EquipmentSlot.CHEST, equipInv.getStack(1));
         equipStack(EquipmentSlot.LEGS, equipInv.getStack(2));
@@ -357,35 +344,17 @@ public class CompanionEntity extends PathAwareEntity {
         refreshPositionAndAngles(player.getX() + 0.6, player.getY(), player.getZ() + 0.6, player.getYaw(), 0.0F);
     }
 
-    public void startCoupleDance(ServerPlayerEntity player) {
-                this.dataTracker.set(ANIM_STATE, 4);
-        this.animTimer = 200;
-        setEmotion(CompanionEmotion.HAPPY);
+        public void startCoupleDance(ServerPlayerEntity player) {
+        this.dataTracker.set(ANIM_STATE, 4); this.animTimer = 200; setEmotion(CompanionEmotion.HAPPY);
         getWorld().playSound(null, getBlockPos(), BlondeCompanionMod.DANCE_MUSIC_EVENT, SoundCategory.RECORDS, 1.0F, 1.0F);
     }
 
-    public void stopCoupleDance() {
-        this.dataTracker.set(ANIM_STATE, 0);
-        this.animTimer = 0;
-    }
-
+    public void stopCoupleDance() { this.dataTracker.set(ANIM_STATE, 0); this.animTimer = 0; }
     public void teleportToOwner(PlayerEntity player) {
-        if (player != null) {
-            refreshPositionAndAngles(player.getX() + 1.0, player.getY(), player.getZ() + 1.0, player.getYaw(), 0.0F);
-            setMode(CompanionMode.FOLLOW);
-        }
+        if (player != null) { refreshPositionAndAngles(player.getX() + 1.0, player.getY(), player.getZ() + 1.0, player.getYaw(), 0.0F); setMode(CompanionMode.FOLLOW); }
     }
-
-    public void callToSleepWithOwner(BlockPos bedPos) {
-        setMode(CompanionMode.SLEEP);
-        this.targetBedPos = findFreeBedNear(bedPos, 6);
-    }
-
-    public void wakeUpWithMorning() {
-        this.dataTracker.set(NEAR_BED, false);
-        this.targetBedPos = null;
-        if (getMode() == CompanionMode.SLEEP) setMode(CompanionMode.FOLLOW);
-    }
+    public void callToSleepWithOwner(BlockPos bedPos) { setMode(CompanionMode.SLEEP); this.targetBedPos = findFreeBedNear(bedPos, 6); }
+    public void wakeUpWithMorning() { this.dataTracker.set(NEAR_BED, false); this.targetBedPos = null; if (getMode() == CompanionMode.SLEEP) setMode(CompanionMode.FOLLOW); }
 
     private BlockPos findFreeBedNear(BlockPos center, int radius) {
         for (BlockPos pos : BlockPos.iterateOutwards(center, radius, 3, radius)) {
@@ -406,10 +375,7 @@ public class CompanionEntity extends PathAwareEntity {
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
         if (this.ownerUuid == null) this.ownerUuid = player.getUuid();
-        if (player.isSneaking() && getMode() == CompanionMode.SLEEP) {
-            if (!getWorld().isClient) wakeUpWithMorning();
-            return ActionResult.SUCCESS;
-        }
+        if (player.isSneaking() && getMode() == CompanionMode.SLEEP) { if (!getWorld().isClient) wakeUpWithMorning(); return ActionResult.SUCCESS; }
         ItemStack stack = player.getStackInHand(hand);
         if (stack.isIn(ItemTags.MEAT) && getHealth()  4.5) margo.getNavigation().startMovingTo(chestPos.getX() + 0.5, chestPos.getY(), chestPos.getZ() + 0.5, 1.15);
             else { margo.getNavigation().stop(); margo.depositAllLootToChest(chestPos); chestPos = null; }
@@ -421,8 +387,7 @@ public class CompanionEntity extends PathAwareEntity {
         CompanionFollowGoal(CompanionEntity m) { this.margo = m; setControls(EnumSet.of(Control.MOVE, Control.LOOK)); }
         @Override public boolean canStart() { return margo.getMode() == CompanionMode.FOLLOW && !margo.isCarriedState() && !margo.hasVehicle() && margo.getOwnerPlayer() != null; }
         @Override public void tick() {
-            PlayerEntity o = margo.getOwnerPlayer();
-            if (o == null) return;
+            PlayerEntity o = margo.getOwnerPlayer(); if (o == null) return;
             double d = margo.distanceTo(o);
             if (d > 14.0) margo.refreshPositionAndAngles(o.getX() + 1.0, o.getY(), o.getZ() + 1.0, o.getYaw(), 0.0F);
             else if (d > 3.0) margo.getNavigation().startMovingTo(o, 1.1);
@@ -441,20 +406,16 @@ public class CompanionEntity extends PathAwareEntity {
             BlockPos b = margo.targetBedPos;
             if (margo.squaredDistanceTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5) > 3.2) { margo.dataTracker.set(NEAR_BED, false); margo.getNavigation().startMovingTo(b.getX() + 0.5, b.getY(), b.getZ() + 0.5, 1.1); }
             else {
-                margo.getNavigation().stop();
-                BlockState st = margo.getWorld().getBlockState(b);
+                margo.getNavigation().stop(); BlockState st = margo.getWorld().getBlockState(b);
                 if (st.isIn(BlockTags.BEDS)) { margo.dataTracker.set(SLEEP_YAW, st.get(BedBlock.FACING).asRotation()); margo.dataTracker.set(NEAR_BED, true); margo.setPosition(b.getX() + 0.5, b.getY() + 0.56, b.getZ() + 0.5); }
             }
         }
     }
 
     static class CompanionMineGoal extends Goal {
-        private final CompanionEntity margo;
-        private BlockPos targetOre;
-        private int breakTicks = 0;
+        private final CompanionEntity margo; private BlockPos targetOre; private int breakTicks = 0;
         CompanionMineGoal(CompanionEntity m) { this.margo = m; setControls(EnumSet.of(Control.MOVE)); }
         @Override public boolean canStart() { return margo.getMode() == CompanionMode.MINE && !margo.isLoot80PercentFull(); }
         @Override public void tick() {
             if (targetOre == null || getOrePrio(margo.getWorld().getBlockState(targetOre)) < 0) { targetOre = findBestOre(10); breakTicks = 0; }
-
-
+            if (targetOre == null) return;
