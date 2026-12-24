@@ -62,11 +62,12 @@ public class CompanionModel extends PlayerEntityModel<CompanionEntity> {
             ModelTransform.NONE
         );
 
-        ModelPartData hair = head.addChild("hair_3d", ModelPartBuilder.create(), ModelTransform.NONE);
-        hair.addChild("back_hair", ModelPartBuilder.create().uv(24, 8).cuboid(-4.4F, -8.0F, 3.5F, 8.8F, 11.5F, 1.1F), ModelTransform.NONE);
-        hair.addChild("left_strand", ModelPartBuilder.create().uv(16, 8).cuboid(3.4F, -7.5F, -3.5F, 1.0F, 11.0F, 2.4F), ModelTransform.NONE);
-        hair.addChild("right_strand", ModelPartBuilder.create().uv(0, 8).cuboid(-4.4F, -7.5F, -3.5F, 1.0F, 11.0F, 2.4F), ModelTransform.NONE);
-        hair.addChild("bangs", ModelPartBuilder.create().uv(8, 8).cuboid(-4.0F, -8.2F, -4.5F, 8.0F, 3.6F, 0.8F), ModelTransform.NONE);
+                ModelPartData hair = head.addChild("hair_3d", ModelPartBuilder.create(), ModelTransform.NONE);
+        hair.addChild("back_hair", ModelPartBuilder.create().uv(24, 0).cuboid(-4.4F, -8.0F, 3.5F, 8.8F, 11.5F, 1.1F), ModelTransform.NONE);
+        hair.addChild("left_strand", ModelPartBuilder.create().uv(24, 0).cuboid(3.4F, -7.5F, -3.5F, 1.0F, 11.0F, 2.4F), ModelTransform.NONE);
+        hair.addChild("right_strand", ModelPartBuilder.create().uv(24, 0).cuboid(-4.4F, -7.5F, -3.5F, 1.0F, 11.0F, 2.4F), ModelTransform.NONE);
+        hair.addChild("bangs", ModelPartBuilder.create().uv(24, 0).cuboid(-4.0F, -8.2F, -4.4F, 8.0F, 2.8F, 0.7F), ModelTransform.NONE);
+
 
         ModelPartData santa = head.addChild("santa_hat", ModelPartBuilder.create(), ModelTransform.NONE);
         santa.addChild("brim", ModelPartBuilder.create().uv(32, 0).cuboid(-4.5F, -9.2F, -4.5F, 9.0F, 2.0F, 9.0F), ModelTransform.NONE);
