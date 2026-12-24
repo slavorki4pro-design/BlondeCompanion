@@ -63,9 +63,10 @@ public class CompanionModel extends PlayerEntityModel<CompanionEntity> {
         );
 
                ModelPartData hair = head.addChild("hair_3d", ModelPartBuilder.create(), ModelTransform.NONE);
-        hair.addChild("back_hair", ModelPartBuilder.create().uv(16, 0).cuboid(-4.2F, -8.0F, 3.6F, 8.4F, 11.5F, 1.0F), ModelTransform.NONE);
-        hair.addChild("left_strand", ModelPartBuilder.create().uv(16, 0).cuboid(3.4F, -7.5F, -3.5F, 1.0F, 11.0F, 2.2F), ModelTransform.NONE);
-        hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, -7.5F, -3.5F, 1.0F, 11.0F, 2.2F), ModelTransform.NONE);
+      hair.addChild("back_hair", ModelPartBuilder.create().uv(16, 0).cuboid(-4.2F, -8.0F, 3.6F, 8.4F, 11.5F, 1.0F), ModelTransform.NONE);
+hair.addChild("left_strand", ModelPartBuilder.create().uv(16, 0).cuboid(3.4F, -7.5F, -3.5F, 1.0F, 11.0F, 2.2F), ModelTransform.NONE);
+hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, -7.5F, -3.5F, 1.0F, 11.0F, 2.2F), ModelTransform.NONE);
+
 
 
 
@@ -132,7 +133,7 @@ public class CompanionModel extends PlayerEntityModel<CompanionEntity> {
                 this.rightArm.yaw = -0.30F;
                 this.leftArm.yaw = 0.30F;
             }
-        } else if (entity.isKneelingPetAnim()) {
+            } else if (false) {
             this.rightLeg.pitch = 1.45F;
             this.leftLeg.pitch = 1.45F;
             this.head.pitch = 0.18F;
