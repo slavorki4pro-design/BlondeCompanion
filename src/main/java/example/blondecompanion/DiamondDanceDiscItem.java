@@ -33,7 +33,10 @@ public class DiamondDanceDiscItem extends Item {
                     companion.stopCoupleDance();
                     user.sendMessage(Text.literal("Танец остановлен."), true);
                 } else {
-                    companion.startCoupleDance(user);
+                                        if (user instanceof net.minecraft.server.network.ServerPlayerEntity sp) {
+                        companion.startCoupleDance(sp);
+                    }
+
                     world.playSound(null, user.getBlockPos(), BlondeCompanionMod.DANCE_MUSIC_EVENT, SoundCategory.RECORDS, 1.0f, 1.0f);
                     if (world instanceof ServerWorld sw) {
                         sw.spawnParticles(ParticleTypes.NOTE, companion.getX(), companion.getY() + 2.1, companion.getZ(), 10, 0.5, 0.3, 0.5, 0.1);
