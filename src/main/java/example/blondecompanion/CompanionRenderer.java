@@ -42,20 +42,21 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
         };
     }
 
-    @Override
+       @Override
     protected void setupTransforms(CompanionEntity entity, MatrixStack matrices, float animationProgress, float bodyYaw, float tickDelta, float scale) {
         super.setupTransforms(entity, matrices, animationProgress, bodyYaw, tickDelta, scale);
 
         if (entity.isCarriedState()) {
-            matrices.translate(0.0, -1.15, -0.52);
+            matrices.translate(0.0, -0.78, -0.58);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(78.0F));
         } else if (entity.hasVehicle()) {
             if (entity.getVehicle() instanceof AbstractHorseEntity) {
-                matrices.translate(0.0, -0.15, 0.52);
+                matrices.translate(0.0, -0.68, 0.48);
             } else if (entity.getVehicle() instanceof CamelEntity) {
-                matrices.translate(0.0, -0.45, 0.35);
+                matrices.translate(0.0, -0.75, 0.35);
             } else if (entity.getVehicle() instanceof BoatEntity) {
-                matrices.translate(0.0, -0.18, 0.25);
+                matrices.translate(0.0, -0.62, 0.25);
             }
         } else if (entity.isKneelingPetAnim()) {
             matrices.translate(0.0, -0.32, 0.0);
@@ -65,15 +66,23 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
             matrices.translate(0.0, 0.15, 0.0);
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
         } else if (entity.getMode() == CompanionMode.SLEEP && entity.isNearBed()) {
-            matrices.translate(0.0, 0.68, 0.0);
+            matrices.translate(0.0, 0.22, 0.0);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - entity.getSleepYaw()));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
-            matrices.translate(0.0, -0.55, 0.0);
+            matrices.translate(0.0, -0.85, 0.0);
         }
     }
 
     @Override
     public void render(CompanionEntity entity, float yaw, float tickDelta, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+        if (entity.isCarriedState() && entity.getVehicle() != null) {
+            float ownerYaw = entity.getVehicle().getBodyYaw();
+            entity.bodyYaw = ownerYaw;
+            entity.prevBodyYaw = ownerYaw;
+            entity.setYaw(ownerYaw);
+            entity.headYaw = ownerYaw;
+            yaw = ownerYaw;
+        }
         super.render(entity, yaw, tickDelta, matrices, vertexConsumers, light);
     }
 }
