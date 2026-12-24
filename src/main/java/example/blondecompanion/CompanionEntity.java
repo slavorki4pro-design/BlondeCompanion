@@ -526,3 +526,121 @@ public class CompanionEntity extends PathAwareEntity {
         }
         private int getOrePrio(BlockState st) {
             int f = margo.getOreFilter();
+                        if ((st.isOf(Blocks.DIAMOND_ORE) || st.isOf(Blocks.DEEPSLATE_DIAMOND_ORE)) && (f & 1) != 0) return 5;
+            if ((st.isOf(Blocks.EMERALD_ORE) || st.isOf(Blocks.DEEPSLATE_EMERALD_ORE)) && (f & 2) != 0) return 5;
+            if ((st.isOf(Blocks.GOLD_ORE) || st.isOf(Blocks.DEEPSLATE_GOLD_ORE)) && (f & 4) != 0) return 4;
+            if ((st.isOf(Blocks.IRON_ORE) || st.isOf(Blocks.DEEPSLATE_IRON_ORE)) && (f & 8) != 0) return 3;
+            if ((st.isOf(Blocks.REDSTONE_ORE) || st.isOf(Blocks.DEEPSLATE_REDSTONE_ORE)) && (f & 16) != 0) return 3;
+            if ((st.isOf(Blocks.LAPIS_ORE) || st.isOf(Blocks.DEEPSLATE_LAPIS_ORE)) && (f & 32) != 0) return 2;
+            if ((st.isOf(Blocks.COPPER_ORE) || st.isOf(Blocks.DEEPSLATE_COPPER_ORE)) && (f & 64) != 0) return 1;
+            if ((st.isOf(Blocks.COAL_ORE) || st.isOf(Blocks.DEEPSLATE_COAL_ORE)) && (f & 128) != 0) return 1;
+            return -1;
+        }
+    }
+
+    static class CompanionChopGoal extends Goal {
+        private final CompanionEntity margo;
+        private BlockPos targetLog;
+        private int chopTicks = 0;
+
+        CompanionChopGoal(CompanionEntity m) { this.margo = m; setControls(EnumSet.of(Control.MOVE)); }
+        @Override public boolean canStart() { return margo.getMode() == CompanionMode.CHOP && !margo.isLoot80PercentFull(); }
+        @Override public void tick() {
+            if (targetLog == null || !isLog(margo.getWorld().getBlockState(targetLog))) { targetLog = findLog(96); chopTicks = 0; }
+            if (targetLog == null) return;
+            if (margo.squaredDistanceTo(targetLog.getX() + 0.5, targetLog.getY(), targetLog.getZ() + 0.5) > 9.0) {
+                margo.getNavigation().startMovingTo(targetLog.getX() + 0.5, targetLog.getY(), targetLog.getZ() + 0.5, 1.1);
+            } else {
+                margo.getNavigation().stop();
+                margo.getLookControl().lookAt(targetLog.getX() + 0.5, targetLog.getY() + 0.5, targetLog.getZ() + 0.5);
+                if (++chopTicks % 6 == 0) margo.swingHand(Hand.MAIN_HAND);
+                if (chopTicks >= 18 && margo.getWorld() instanceof ServerWorld sw) {
+                    for (ItemStack d : Block.getDroppedStacks(sw.getBlockState(targetLog), sw, targetLog, null, margo, margo.getMainHandStack())) margo.lootInv.addStack(d);
+                    sw.breakBlock(targetLog, false);
+                    targetLog = null;
+                    chopTicks = 0;
+                }
+            }
+        }
+        private BlockPos findLog(int r) {
+            for (BlockPos p : BlockPos.iterateOutwards(margo.getBlockPos(), r, 24, r)) if (isLog(margo.getWorld().getBlockState(p))) return p.toImmutable();
+            return null;
+        }
+        private boolean isLog(BlockState st) {
+            int f = margo.getWoodFilter();
+            return (st.isOf(Blocks.OAK_LOG) && (f & 1) != 0) || (st.isOf(Blocks.BIRCH_LOG) && (f & 2) != 0) || (st.isOf(Blocks.SPRUCE_LOG) && (f & 4) != 0)
+                || (st.isOf(Blocks.JUNGLE_LOG) && (f & 8) != 0) || (st.isOf(Blocks.ACACIA_LOG) && (f & 16) != 0) || (st.isOf(Blocks.DARK_OAK_LOG) && (f & 32) != 0)
+                || (st.isOf(Blocks.CHERRY_LOG) && (f & 64) != 0) || (st.isOf(Blocks.MANGROVE_LOG) && (f & 128) != 0);
+        }
+    }
+
+    static class CompanionFarmGoal extends Goal {
+        private final CompanionEntity margo;
+        private BlockPos targetCrop;
+
+        CompanionFarmGoal(CompanionEntity m) { this.margo = m; setControls(EnumSet.of(Control.MOVE)); }
+        @Override public boolean canStart() { return margo.getMode() == CompanionMode.FARM && !margo.isLoot80PercentFull(); }
+        @Override public void tick() {
+            if (targetCrop == null || !isCrop(margo.getWorld().getBlockState(targetCrop))) targetCrop = findCrop(24);
+            if (targetCrop == null) return;
+            if (margo.squaredDistanceTo(targetCrop.getX() + 0.5, targetCrop.getY(), targetCrop.getZ() + 0.5) > 4.0) {
+                margo.getNavigation().startMovingTo(targetCrop.getX() + 0.5, targetCrop.getY(), targetCrop.getZ() + 0.5, 1.05);
+            } else {
+                margo.getNavigation().stop();
+                margo.swingHand(Hand.MAIN_HAND);
+                if (margo.getWorld() instanceof ServerWorld sw) {
+                    BlockState st = sw.getBlockState(targetCrop);
+                    for (ItemStack d : Block.getDroppedStacks(st, sw, targetCrop, null, margo, ItemStack.EMPTY)) margo.lootInv.addStack(d);
+                    sw.setBlockState(targetCrop, st.getBlock().getDefaultState());
+                }
+                targetCrop = null;
+            }
+        }
+        private BlockPos findCrop(int r) {
+            for (BlockPos p : BlockPos.iterateOutwards(margo.getBlockPos(), r, 4, r)) if (isCrop(margo.getWorld().getBlockState(p))) return p.toImmutable();
+            return null;
+        }
+        private boolean isCrop(BlockState st) {
+            if (!(st.getBlock() instanceof CropBlock crop) || !crop.isMature(st)) return false;
+            int f = margo.getCropFilter();
+            return (st.isOf(Blocks.WHEAT) && (f & 1) != 0) || (st.isOf(Blocks.CARROTS) && (f & 2) != 0) || (st.isOf(Blocks.POTATOES) && (f & 4) != 0) || (st.isOf(Blocks.BEETROOTS) && (f & 8) != 0);
+        }
+    }
+
+    static class CompanionFishGoal extends Goal {
+        private final CompanionEntity margo;
+        private BlockPos waterSpot;
+        private int fishTimer = 0;
+
+        CompanionFishGoal(CompanionEntity m) { this.margo = m; setControls(EnumSet.of(Control.MOVE)); }
+        @Override public boolean canStart() { return margo.getMode() == CompanionMode.FISH && margo.hasToolTypeInHotbar("rod") && !margo.isLoot80PercentFull(); }
+        @Override public void tick() {
+            if (waterSpot == null || !margo.getWorld().getFluidState(waterSpot).isIn(FluidTags.WATER)) { waterSpot = findWater(64); fishTimer = 0; }
+            if (waterSpot == null) return;
+            if (margo.squaredDistanceTo(waterSpot.getX() + 0.5, waterSpot.getY(), waterSpot.getZ() + 0.5) > 12.0) {
+                margo.getNavigation().startMovingTo(waterSpot.getX() + 0.5, waterSpot.getY(), waterSpot.getZ() + 0.5, 1.1);
+            } else {
+                margo.getNavigation().stop();
+                margo.getLookControl().lookAt(waterSpot.getX() + 0.5, waterSpot.getY(), waterSpot.getZ() + 0.5);
+                if (++fishTimer >= 160) {
+                    fishTimer = 0;
+                    margo.swingHand(Hand.MAIN_HAND);
+                    if (margo.getWorld() instanceof ServerWorld sw) {
+                        LootTable table = sw.getServer().getReloadableRegistries().getLootTable(LootTables.FISHING_GAMEPLAY);
+                        LootContextParameterSet params = new LootContextParameterSet.Builder(sw)
+                            .add(LootContextParameters.ORIGIN, Vec3d.ofCenter(waterSpot))
+                            .add(LootContextParameters.TOOL, margo.getMainHandStack())
+                            .build(LootContextTypes.FISHING);
+                        for (ItemStack caught : table.generateLoot(params)) margo.lootInv.addStack(caught);
+                        sw.playSound(null, margo.getBlockPos(), SoundEvents.ENTITY_FISHING_BOBBER_SPLASH, SoundCategory.NEUTRAL, 0.8F, 1.0F);
+                    }
+                }
+            }
+        }
+        private BlockPos findWater(int r) {
+            for (BlockPos p : BlockPos.iterateOutwards(margo.getBlockPos(), r, 8, r)) if (margo.getWorld().getFluidState(p).isIn(FluidTags.WATER)) return p.toImmutable();
+            return null;
+        }
+    }
+}
+
