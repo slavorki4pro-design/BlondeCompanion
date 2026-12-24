@@ -8,56 +8,68 @@ import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.network.packet.s2c.play.EntityPassengersSetS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 
 public class MargoVehicleRideHandler {
-    public static void tickVehicleAndCarry(CompanionEntity margo, PlayerEntity owner) {
-        if (owner == null) return;
+    private static int carryHeartTicks = 0;
 
-        // 1. Hearts every 5-6 seconds (110 ticks) while being carried in player's arms
-        if (margo.isCarriedState()) {
-            if (margo.getVehicle() != owner) {
-                margo.startRiding(owner, true);
-                if (owner instanceof ServerPlayerEntity sp) {
-                    sp.networkHandler.sendPacket(new EntityPassengersSetS2CPacket(owner));
-                }
-            }
-            if (margo.age % 110 == 0) {
-                margo.spawnParticles(ParticleTypes.HEART, 4);
-            }
+    public static void tickVehicleAndCarry(CompanionEntity margo, PlayerEntity owner) {
+        if (margo.getWorld().isClient || !(owner instanceof ServerPlayerEntity serverOwner)) {
             return;
         }
 
-        // 2. Auto-mount boat, camel, or horse when owner is riding one
+        // 1. Ношение на руках: слезает по нажатию Shift и выпускает сердечки каждые 5.5 сек
+        if (margo.isCarriedState()) {
+            if (owner.isSneaking() || !owner.isAlive()) {
+                margo.stopBridalCarry(serverOwner);
+                carryHeartTicks = 0;
+                return;
+            }
+            if (margo.getVehicle() != owner) {
+                margo.startRiding(owner, true);
+                syncPassengers(serverOwner, owner);
+            }
+            carryHeartTicks++;
+            if (carryHeartTicks >= 110) {
+                carryHeartTicks = 0;
+                if (margo.getWorld() instanceof ServerWorld sw) {
+                    sw.spawnParticles(
+                        ParticleTypes.HEART,
+                        margo.getX(), margo.getY() + 1.6, margo.getZ(),
+                        3, 0.25, 0.25, 0.25, 0.02
+                    );
+                }
+            }
+            return;
+        } else {
+            carryHeartTicks = 0;
+        }
+
+        // 2. Совместные поездки: лодка, верблюд, лошадь
         Entity ownerVehicle = owner.getVehicle();
         if (ownerVehicle instanceof BoatEntity || ownerVehicle instanceof CamelEntity || ownerVehicle instanceof AbstractHorseEntity) {
-            if (margo.getVehicle() != ownerVehicle && margo.squaredDistanceTo(ownerVehicle) < 256.0) {
-                if (margo.getMode() != CompanionMode.FOLLOW && margo.getMode() != CompanionMode.WANDER) {
-                    margo.setMode(CompanionMode.FOLLOW);
+            if (margo.getVehicle() != ownerVehicle && margo.distanceTo(ownerVehicle) < 16.0F) {
+                if (margo.isSitting()) {
+                    margo.setSitting(false);
                 }
-                margo.getNavigation().stop();
-                boolean mounted = margo.startRiding(ownerVehicle, true);
-                if (mounted && owner instanceof ServerPlayerEntity sp) {
-                    sp.networkHandler.sendPacket(new EntityPassengersSetS2CPacket(ownerVehicle));
+                if (margo.startRiding(ownerVehicle, true)) {
+                    syncPassengers(serverOwner, ownerVehicle);
                 }
             }
         } else {
-            // 3. Auto-dismount when owner exits boat, camel, or horse
+            // Игрок слез с транспорта — Марго вылезает вместе с ним
             Entity margoVehicle = margo.getVehicle();
             if (margoVehicle instanceof BoatEntity || margoVehicle instanceof CamelEntity || margoVehicle instanceof AbstractHorseEntity) {
                 margo.stopRiding();
-                margo.refreshPositionAndAngles(owner.getX() + 1.0, owner.getY(), owner.getZ(), owner.getYaw(), 0.0F);
-                if (owner instanceof ServerPlayerEntity sp) {
-                    sp.networkHandler.sendPacket(new EntityPassengersSetS2CPacket(margoVehicle));
-                }
+                syncPassengers(serverOwner, margoVehicle);
+                margo.refreshPositionAndAngles(owner.getX() + 0.8, owner.getY(), owner.getZ() + 0.8, owner.getYaw(), 0.0F);
             }
         }
     }
 
-    public static boolean isRidingHorseBehindOwner(CompanionEntity margo) {
-        return margo.getVehicle() instanceof AbstractHorseEntity && !(margo.getVehicle() instanceof CamelEntity);
-    }
-
-    public static boolean isRidingBoatOrCamel(CompanionEntity margo) {
-        return margo.getVehicle() instanceof BoatEntity || margo.getVehicle() instanceof CamelEntity;
+    public static void syncPassengers(ServerPlayerEntity player, Entity vehicle) {
+        if (player != null && vehicle != null) {
+            player.networkHandler.sendPacket(new EntityPassengersSetS2CPacket(vehicle));
+        }
     }
 }
