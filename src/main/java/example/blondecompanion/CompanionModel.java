@@ -23,6 +23,12 @@ public class CompanionModel extends PlayerEntityModel<CompanionEntity> {
         this.eyelids = this.head.getChild("eyelids");
         this.phone3d = this.rightArm.getChild("phone_3d");
         this.hat.visible = false;
+                this.jacket.visible = false;
+        this.leftSleeve.visible = false;
+        this.rightSleeve.visible = false;
+        this.leftPants.visible = false;
+        this.rightPants.visible = false;
+
     }
 
     public static TexturedModelData getTexturedModelData() {
