@@ -28,15 +28,15 @@ public class CompanionScreen extends Screen {
         int left = (this.width - boxW) / 2;
         int top = (this.height - boxH) / 2;
 
-        String[] tabs = {"Главная", "Наряды", "Шахта", "Лес", "Ферма"};
-        int tabW = 54;
+        String[] tabs = {"Главная", "Наряды", "Голые", "Позы", "Шахта", "Лес", "Ферма"};
+        int tabW = 48;
         for (int i = 0; i < tabs.length; i++) {
             final int tabIdx = i;
             String label = (currentTab == i ? "§d[" + tabs[i] + "]" : tabs[i]);
             this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
                 this.currentTab = tabIdx;
                 this.init();
-            }).dimensions(left + 8 + i * (tabW + 3), top + 8, tabW, 18).build());
+            }).dimensions(left + 6 + i * (tabW + 2), top + 8, tabW, 18).build());
         }
 
         this.addDrawableChild(ButtonWidget.builder(Text.literal("ТП"), b -> sendAction(9, 0))
@@ -107,7 +107,52 @@ public class CompanionScreen extends Screen {
                 }).dimensions(left + 145, oy + i * 28, boxW - 160, 22).build());
             }
 
-        } else if (currentTab == 2) {
+        } else if (currentTab == 2) { // Голые
+            String[] nudes = {
+                "1. Полностью голая",
+                "2. Голая (пляжный стиль)",
+                "3. Голая (летний стиль)",
+                "4. Голая (новогодний стиль)"
+            };
+            int oy = top + 45;
+            for (int i = 0; i < nudes.length; i++) {
+                final int idx = 4 + i; // outfits 4-7
+                boolean sel = companion.getOutfit() == idx;
+                String label = (sel ? "§d★ " : "") + nudes[i];
+                this.addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                    sendAction(2, idx);
+                    this.init();
+                }).dimensions(left + 145, oy + i * 28, boxW - 160, 22).build());
+            }
+
+        } else if (currentTab == 3) { // Позы
+            int oy = top + 42;
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Минет (на коленях)"), b -> {
+                sendAction(20, CompanionEntity.SEX_BLOWJOB);
+                this.init();
+            }).dimensions(left + 145, oy, boxW - 160, 22).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Сиськотряс / Тиджоб"), b -> {
+                sendAction(20, CompanionEntity.SEX_TITJOB);
+                this.init();
+            }).dimensions(left + 145, oy + 26, boxW - 160, 22).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("Собачья поза (Doggy)"), b -> {
+                sendAction(20, CompanionEntity.SEX_DOGGY);
+                this.init();
+            }).dimensions(left + 145, oy + 52, boxW - 160, 22).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("На спине (Миссионерская)"), b -> {
+                sendAction(20, CompanionEntity.SEX_MISSIONARY);
+                this.init();
+            }).dimensions(left + 145, oy + 78, boxW - 160, 22).build());
+
+            this.addDrawableChild(ButtonWidget.builder(Text.literal("§cСбросить позу"), b -> {
+                sendAction(20, 0);
+                this.init();
+            }).dimensions(left + 145, oy + 110, boxW - 160, 22).build());
+
+        } else if (currentTab == 4) {
             int mask = companion.getOreFilter();
             for (int i = 0; i < ORE_NAMES.length; i++) {
                 final int bit = i;
@@ -121,7 +166,7 @@ public class CompanionScreen extends Screen {
                 }).dimensions(bx, by, 132, 20).build());
             }
 
-        } else if (currentTab == 3) {
+        } else if (currentTab == 5) {
             int mask = companion.getWoodFilter();
             for (int i = 0; i < WOOD_NAMES.length; i++) {
                 final int bit = i;
@@ -135,7 +180,7 @@ public class CompanionScreen extends Screen {
                 }).dimensions(bx, by, 132, 20).build());
             }
 
-        } else if (currentTab == 4) {
+        } else if (currentTab == 6) {
             int mask = companion.getCropFilter();
             for (int i = 0; i < CROP_NAMES.length; i++) {
                 final int bit = i;
@@ -195,8 +240,10 @@ public class CompanionScreen extends Screen {
         } else {
             String hint = switch (currentTab) {
                 case 1 -> "Выберите наряд для Марго:";
-                case 2 -> "Шахта (радиус 10 блоков, приоритет ценных руд):";
-                case 3 -> "Лес (поиск деревьев по всей зоне):";
+                case 2 -> "Голые скины (аниме-стиль):";
+                case 3 -> "Секс-позы (упрощённые анимации):";
+                case 4 -> "Шахта (радиус 10 блоков, приоритет ценных руд):";
+                case 5 -> "Лес (поиск деревьев по всей зоне):";
                 default -> "Ферма (сбор только спелых грядок):";
             };
             context.drawTextWithShadow(this.textRenderer, hint, left + 145, top + 34, 0xFFFFB3D9);

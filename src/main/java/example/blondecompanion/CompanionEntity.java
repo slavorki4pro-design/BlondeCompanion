@@ -133,7 +133,7 @@ public class CompanionEntity extends PathAwareEntity {
     }
 
     public int getOutfit() { return this.dataTracker.get(OUTFIT); }
-    public void setOutfit(int id) { this.dataTracker.set(OUTFIT, Math.max(0, Math.min(3, id))); }
+    public void setOutfit(int id) { this.dataTracker.set(OUTFIT, Math.max(0, Math.min(7, id))); }
     public CompanionEmotion getEmotion() { return CompanionEmotion.byId(this.dataTracker.get(EMOTION)); }
     public void setEmotion(CompanionEmotion em) { this.dataTracker.set(EMOTION, em.getId()); }
     public boolean isCarriedState() { return this.dataTracker.get(CARRIED_STATE); }
@@ -155,6 +155,27 @@ public class CompanionEntity extends PathAwareEntity {
     public boolean isKneelingPetAnim() { return this.dataTracker.get(ANIM_STATE) == 3; }
     public boolean isDancingAnim() { return this.dataTracker.get(ANIM_STATE) == 4; }
     public boolean isDancing() { return isDancingAnim(); }
+
+    // Sex poses (persistent until cancelled)
+    public static final int SEX_BLOWJOB = 10;
+    public static final int SEX_DOGGY = 11;
+    public static final int SEX_MISSIONARY = 12;
+    public static final int SEX_TITJOB = 13;
+
+    public int getSexPose() { return this.dataTracker.get(ANIM_STATE); }
+    public boolean isSexPose() {
+        int s = getSexPose();
+        return s == SEX_BLOWJOB || s == SEX_DOGGY || s == SEX_MISSIONARY || s == SEX_TITJOB;
+    }
+    public void setSexPose(int pose) {
+        this.dataTracker.set(ANIM_STATE, pose);
+        this.animTimer = 0; // persistent
+        setEmotion(CompanionEmotion.BLUSH);
+    }
+    public void clearSexPose() {
+        this.dataTracker.set(ANIM_STATE, 0);
+        this.animTimer = 0;
+    }
     public void spawnParticles(net.minecraft.particle.ParticleEffect p, int count) { if (getWorld() instanceof ServerWorld sw) sw.spawnParticles(p, getX(), getY() + 1.5, getZ(), count, 0.3, 0.3, 0.3, 0.02); }
     public void handleMenuAction(ServerPlayerEntity p, int type, int val) { if (type == 9) teleportToOwner(p); }
 
@@ -172,7 +193,7 @@ public class CompanionEntity extends PathAwareEntity {
         if (!getWorld().isClient) {
             syncEquipToEntity();
             if (getHealth() < getMaxHealth() && ++regenTicks >= 80) { regenTicks = 0; heal(1.0F); }
-            if (animTimer > 0 && --animTimer == 0) this.dataTracker.set(ANIM_STATE, 0);
+            if (animTimer > 0 && --animTimer == 0 && !isSexPose()) this.dataTracker.set(ANIM_STATE, 0);
             if (getMode() == CompanionMode.SLEEP && getWorld().isDay()) wakeUpWithMorning();
 
             PlayerEntity owner = getOwnerPlayer();

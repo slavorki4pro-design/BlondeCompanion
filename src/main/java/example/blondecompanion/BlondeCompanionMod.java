@@ -138,6 +138,10 @@ public class BlondeCompanionMod implements ModInitializer {
                         case 11 -> companion.toggleWoodFilterBit(payload.value());
                         case 12 -> companion.toggleCropFilterBit(payload.value());
                         case 13 -> companion.finishCurrentTaskAndDeposit(player);
+                        case 20 -> { // sex pose control
+                            if (payload.value() == 0) companion.clearSexPose();
+                            else companion.setSexPose(payload.value());
+                        }
                     }
                 }
             });

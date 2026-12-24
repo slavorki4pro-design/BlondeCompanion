@@ -100,11 +100,12 @@ hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, 
         int phoneScene = entity.getAfkPhoneScene();
         this.phone3d.visible = (phoneScene > 0);
 
-        float bounce = MathHelper.sin(limbAngle * 0.85F) * 0.08F * limbDistance
-                     + MathHelper.sin(animationProgress * 0.12F) * 0.02F;
+        float bounceMul = entity.getSexPose() == CompanionEntity.SEX_TITJOB ? 3.5F : 1.0F;
+        float bounce = (MathHelper.sin(limbAngle * 0.85F) * 0.08F * limbDistance
+                     + MathHelper.sin(animationProgress * 0.18F) * 0.035F) * bounceMul;
         this.chestLeft.pitch = 0.30F + bounce;
         this.chestRight.pitch = 0.30F + bounce;
-        this.chestLeft.roll = MathHelper.cos(limbAngle * 0.66F) * 0.04F * limbDistance;
+        this.chestLeft.roll = MathHelper.cos(limbAngle * 0.66F) * 0.04F * limbDistance * bounceMul;
         this.chestRight.roll = -this.chestLeft.roll;
 
         boolean isSleeping = entity.getMode() == CompanionMode.SLEEP && entity.isNearBed();
@@ -179,6 +180,40 @@ hair.addChild("right_strand", ModelPartBuilder.create().uv(16, 0).cuboid(-4.4F, 
                 this.leftArm.pitch = -0.95F;
                 this.leftArm.yaw = 0.35F;
                 this.head.pitch = 0.30F;
+            }
+        } else if (entity.isSexPose()) {
+            int pose = entity.getSexPose();
+            float t = animationProgress * 0.25F;
+            if (pose == CompanionEntity.SEX_BLOWJOB) {
+                // kneeling + head bob
+                this.rightLeg.pitch = -0.6F;
+                this.leftLeg.pitch = -0.6F;
+                this.rightLeg.yaw = 0.15F;
+                this.leftLeg.yaw = -0.15F;
+                this.head.pitch = 0.55F + MathHelper.sin(t * 1.8F) * 0.18F;
+                this.rightArm.pitch = -1.1F;
+                this.leftArm.pitch = -1.1F;
+            } else if (pose == CompanionEntity.SEX_DOGGY) {
+                this.rightLeg.pitch = -0.9F;
+                this.leftLeg.pitch = -0.9F;
+                this.rightArm.pitch = -1.4F;
+                this.leftArm.pitch = -1.4F;
+                this.head.pitch = 0.35F;
+                this.body.pitch = 0.15F;
+            } else if (pose == CompanionEntity.SEX_MISSIONARY) {
+                this.rightLeg.pitch = 0.4F + MathHelper.sin(t) * 0.08F;
+                this.leftLeg.pitch = 0.4F - MathHelper.sin(t) * 0.08F;
+                this.rightLeg.yaw = 0.35F;
+                this.leftLeg.yaw = -0.35F;
+                this.rightArm.pitch = -0.7F;
+                this.leftArm.pitch = -0.7F;
+                this.head.pitch = 0.25F;
+            } else if (pose == CompanionEntity.SEX_TITJOB) {
+                this.rightArm.pitch = -1.55F;
+                this.leftArm.pitch = -1.55F;
+                this.rightArm.yaw = -0.4F;
+                this.leftArm.yaw = 0.4F;
+                this.head.pitch = 0.4F;
             }
         }
     }

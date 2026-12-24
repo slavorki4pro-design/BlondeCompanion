@@ -19,6 +19,10 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
     private static final Identifier TEX_SUMMER = Identifier.of(BlondeCompanionMod.MOD_ID, "textures/entity/companion_summer.png");
     private static final Identifier TEX_BEACH = Identifier.of(BlondeCompanionMod.MOD_ID, "textures/entity/companion_beach.png");
     private static final Identifier TEX_NEWYEAR = Identifier.of(BlondeCompanionMod.MOD_ID, "textures/entity/companion_newyear.png");
+    private static final Identifier TEX_NUDE = Identifier.of(BlondeCompanionMod.MOD_ID, "textures/entity/companion_nude.png");
+    private static final Identifier TEX_NUDE_BEACH = Identifier.of(BlondeCompanionMod.MOD_ID, "textures/entity/companion_nude_beach.png");
+    private static final Identifier TEX_NUDE_SUMMER = Identifier.of(BlondeCompanionMod.MOD_ID, "textures/entity/companion_nude_summer.png");
+    private static final Identifier TEX_NUDE_NEWYEAR = Identifier.of(BlondeCompanionMod.MOD_ID, "textures/entity/companion_nude_newyear.png");
 
     public CompanionRenderer(EntityRendererFactory.Context ctx) {
         super(ctx, new CompanionModel(ctx.getPart(BlondeCompanionClient.COMPANION_LAYER), true), 0.45F);
@@ -38,6 +42,10 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
             case 1 -> TEX_SUMMER;
             case 2 -> TEX_BEACH;
             case 3 -> TEX_NEWYEAR;
+            case 4 -> TEX_NUDE;
+            case 5 -> TEX_NUDE_BEACH;
+            case 6 -> TEX_NUDE_SUMMER;
+            case 7 -> TEX_NUDE_NEWYEAR;
             default -> TEX_FULL;
         };
     }
@@ -72,6 +80,30 @@ public class CompanionRenderer extends MobEntityRenderer<CompanionEntity, Compan
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - entity.getSleepYaw()));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
             matrices.translate(0.0, -0.85, 0.0);
+        } else if (entity.isSexPose()) {
+            int pose = entity.getSexPose();
+            float t = (entity.age + tickDelta) * 0.15f;
+            if (pose == CompanionEntity.SEX_BLOWJOB) {
+                // kneeling
+                matrices.translate(0.0, -0.55, 0.0);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(15.0F));
+            } else if (pose == CompanionEntity.SEX_DOGGY) {
+                // on all fours
+                matrices.translate(0.0, -0.35, 0.15);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(70.0F));
+                // slight thrusting
+                matrices.translate(0.0, 0.0, (float)Math.sin(t * 2.2) * 0.04);
+            } else if (pose == CompanionEntity.SEX_MISSIONARY) {
+                // on back
+                matrices.translate(0.0, 0.05, 0.0);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
+                matrices.translate(0.0, -0.7, 0.0);
+                // slight hip movement
+                matrices.translate(0.0, 0.0, (float)Math.sin(t * 1.8) * 0.03);
+            } else if (pose == CompanionEntity.SEX_TITJOB) {
+                // standing with enhanced bounce (bounce is in model)
+                matrices.translate(0.0, -0.05, 0.0);
+            }
         }
     }
 
