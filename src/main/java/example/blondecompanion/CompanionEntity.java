@@ -64,12 +64,8 @@ public class CompanionEntity extends PathAwareEntity {
     public final SimpleInventory equipInv = new SimpleInventory(13);
 
     private UUID ownerUuid;
-    private int animTimer = 0;
-    private int afkTicks = 0;
-    private int afkPhoneTimer = 0;
+    private int animTimer = 0, afkTicks = 0, afkPhoneTimer = 0, chatCooldown = 0, regenTicks = 0;
     private Vec3d lastOwnerPos = Vec3d.ZERO;
-    private int chatCooldown = 0;
-    private int regenTicks = 0;
     private String pendingToolRequest = null;
     private boolean forceDepositNow = false;
     private BlockPos targetBedPos = null;
@@ -116,32 +112,20 @@ public class CompanionEntity extends PathAwareEntity {
         this.goalSelector.add(7, new CompanionFishGoal(this));
         this.goalSelector.add(8, new CompanionFollowGoal(this));
         this.goalSelector.add(9, new WanderAroundFarGoal(this, 0.85) {
-            @Override
-            public boolean canStart() {
-                return CompanionEntity.this.getMode() == CompanionMode.WANDER && super.canStart();
-            }
-            @Override
-            public boolean shouldContinue() {
-                return CompanionEntity.this.getMode() == CompanionMode.WANDER && super.shouldContinue();
-            }
+            @Override public boolean canStart() { return getMode() == CompanionMode.WANDER && super.canStart(); }
+            @Override public boolean shouldContinue() { return getMode() == CompanionMode.WANDER && super.shouldContinue(); }
         });
         this.goalSelector.add(10, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
         this.goalSelector.add(11, new LookAroundGoal(this));
-
         this.targetSelector.add(1, new ActiveTargetGoal<>(this, HostileEntity.class, true,
-            target -> this.getMode() == CompanionMode.GUARD || this.getMode() == CompanionMode.MINE));
+            t -> getMode() == CompanionMode.GUARD || getMode() == CompanionMode.MINE));
     }
 
     public CompanionMode getMode() { return CompanionMode.byId(this.dataTracker.get(MODE)); }
     public void setMode(CompanionMode mode) {
         this.dataTracker.set(MODE, mode.getId());
-        if (mode != CompanionMode.SLEEP) {
-            this.dataTracker.set(NEAR_BED, false);
-            this.targetBedPos = null;
-        }
-        if (!getWorld().isClient) {
-            checkToolRequirementForMode(mode);
-        }
+        if (mode != CompanionMode.SLEEP) { this.dataTracker.set(NEAR_BED, false); this.targetBedPos = null; }
+        if (!getWorld().isClient) checkToolRequirementForMode(mode);
     }
 
     public int getOutfit() { return this.dataTracker.get(OUTFIT); }
@@ -169,12 +153,8 @@ public class CompanionEntity extends PathAwareEntity {
 
     public void setOwnerUuid(UUID uuid) { this.ownerUuid = uuid; }
     public UUID getOwnerUuid() { return this.ownerUuid; }
-
     public PlayerEntity getOwnerPlayer() {
-        if (ownerUuid != null) {
-            PlayerEntity p = getWorld().getPlayerByUuid(ownerUuid);
-            if (p != null) return p;
-        }
+        if (ownerUuid != null) { PlayerEntity p = getWorld().getPlayerByUuid(ownerUuid); if (p != null) return p; }
         return getWorld().getClosestPlayer(this, 64.0);
     }
 
@@ -182,23 +162,16 @@ public class CompanionEntity extends PathAwareEntity {
     public void tick() {
         super.tick();
         if (chatCooldown > 0) chatCooldown--;
-
         if (!getWorld().isClient) {
             syncEquipToEntity();
+            if (getHealth() < getMaxHealth() && ++regenTicks >= 80) { regenTicks = 0; heal(1.0F); }
+            if (animTimer > 0 && --animTimer == 0) this.dataTracker.set(ANIM_STATE, 0);
+            if (getMode() == CompanionMode.SLEEP && getWorld().isDay()) wakeUpWithMorning();
 
-            if (this.getHealth() < this.getMaxHealth() && ++regenTicks >= 80) {
-                regenTicks = 0;
-                this.heal(1.0F);
-            }
-
-            if (animTimer > 0) {
-                animTimer--;
-                if (animTimer == 0) {
-                    this.dataTracker.set(ANIM_STATE, 0);
-                }
-            }
-
-            if (getMode() == CompanionMode.SLEEP && getWorld().isDay()) {
-                wakeUpWithMorning();
-            }
-
+            PlayerEntity owner = getOwnerPlayer();
+            if (owner != null) {
+                if (this.ownerUuid == null) this.ownerUuid = owner.getUuid();
+                MargoVehicleRideHandler.tickVehicleAndCarry(this, owner);
+                if (!isCarriedState() && !hasVehicle() && distanceTo(owner) < 8.0F) {
+                    if (owner.getPos().squaredDistanceTo(lastOwnerPos) < 0.002) {
+                        if (++afkTicks == 6000) {
