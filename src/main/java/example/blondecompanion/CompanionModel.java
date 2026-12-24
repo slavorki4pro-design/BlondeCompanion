@@ -28,6 +28,8 @@ public class CompanionModel extends PlayerEntityModel<CompanionEntity> {
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = PlayerEntityModel.getTexturedModelData(Dilation.NONE, true);
         ModelPartData root = modelData.getRoot();
+     root.addChild("ear", ModelPartBuilder.create(), ModelTransform.NONE);
+     root.addChild("cloak", ModelPartBuilder.create(), ModelTransform.NONE);
 
         ModelPartData body = root.addChild(
             "body",
